@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="トレカ収支">
+<meta name="theme-color" content="#2a1f5a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>トレカ収支マネージャー</title>
+<style>
+/* スマホ版：パソコン版と同じ、暗いグラデーション＋半透明のガラス風パネル */
+:root{--bg1:#3b1d5e;--bg2:#26245c;--bg3:#0f3d52;--glass:rgba(255,255,255,.08);--glass2:rgba(255,255,255,.14);
+ --line:rgba(255,255,255,.13);--ink:#f4f5fb;--sub:#b9bdd8;--muted:#8b90b0;--green:#4ade80;--red:#ff7a8a;
+ --accent:linear-gradient(90deg,#ff5fa2,#7b6cff);--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(135deg,var(--bg1),var(--bg2) 45%,var(--bg3)) fixed;color:var(--ink);
+ font:16px/1.5 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.app{max-width:640px;margin:0 auto;padding:calc(var(--safe-t) + 14px) 16px calc(var(--safe-b) + 96px)}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header h1{font-size:22px;margin:0;flex:1;line-height:1.2}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.card .t{color:var(--sub);font-size:13px}.card .v{font-size:24px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
+.card.big{grid-column:1/-1;padding:18px}.card.big .v{font-size:34px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.sec{margin:22px 0 10px;font-size:15px;color:var(--sub);display:flex;justify-content:space-between;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--sub);font-size:14px;cursor:pointer}
+.chip.on{background:var(--glass2);color:#fff;border-color:rgba(255,255,255,.35)}
+.search{width:100%;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--glass);padding:0 14px;font-size:16px;margin:10px 0}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;cursor:pointer}
+.item .n{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .m{color:var(--sub);font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.item .p{text-align:right;font-weight:700;white-space:nowrap}.item .d{text-align:right;font-size:13px;white-space:nowrap}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.12);color:#dfe2f5}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:5.5em 1fr 6.5em;gap:8px;align-items:center;font-size:13px}
+.bar .track{height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar .fill{height:100%;border-radius:6px;background:var(--accent)}.bar .fill.neg{background:var(--red)}
+.bar .num{text-align:right;white-space:nowrap}
+nav{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(var(--safe-b) + 8px);background:rgba(16,12,40,.82);
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center}
+nav .in{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:640px}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:6px 0;display:grid;justify-items:center;gap:2px;cursor:pointer;min-height:48px}
+nav button svg{width:24px;height:24px}nav button.on{color:#fff}
+.fab{position:fixed;right:18px;bottom:calc(var(--safe-b) + 84px);width:58px;height:58px;border-radius:20px;border:0;background:var(--accent);
+ color:#fff;font-size:30px;box-shadow:0 8px 24px rgba(123,108,255,.45);cursor:pointer}
+/* 下から出るシート */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:#221c4d;border-radius:22px 22px 0 0;
+ padding:10px 18px calc(var(--safe-b) + 22px);transform:translateY(105%);transition:transform .25s ease;z-index:21;max-width:640px;margin:0 auto}
+.sheet.open{transform:none}.sheet .grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:4px auto 12px}
+.sheet h2{font-size:19px;margin:0 0 4px}.sheet .sub{color:var(--sub);font-size:13px;margin-bottom:12px}
+.kv{display:grid;grid-template-columns:7em 1fr;gap:6px 10px;font-size:15px;margin:10px 0}.kv div:nth-child(odd){color:var(--sub)}
+label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.in2{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);padding:0 12px;font-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);font-size:16px;font-weight:600;cursor:pointer;margin-top:10px}
+.btn.primary{background:var(--accent);border:0}.btn.danger{color:var(--red)}
+.note{font-size:13px;color:var(--sub);margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 90px);transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;z-index:40;pointer-events:none;max-width:90vw}
+.toast.show{opacity:.95}
+.login{max-width:420px;margin:8vh auto 0}.login h1{font-size:28px;margin:10px 0 6px}
+.err{color:var(--red);font-size:14px;min-height:1.4em;margin-top:8px}.ok{color:var(--green)}
+.hide{display:none!important}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ログイン -->
+  <section id="login" class="login hide">
+    <div style="font-size:44px">🃏</div>
+    <h1>トレカ収支マネージャー</h1>
+    <p style="color:var(--sub)">パソコン版と同じメールアドレスとパスワードでログインしてください。初めての人は「新規登録」。</p>
+    <label class="f" for="em">メールアドレス</label><input id="em" class="in2" type="email" autocomplete="email" inputmode="email">
+    <label class="f" for="pw">パスワード（6文字以上）</label><input id="pw" class="in2" type="password" autocomplete="current-password">
+    <button class="btn primary" id="b-login">ログイン</button>
+    <button class="btn" id="b-signup">新規登録</button>
+    <div class="err" id="lerr"></div>
+  </section>
+
+  <!-- 本体 -->
+  <section id="main" class="hide">
+    <header><h1 id="ttl">ホーム</h1><button class="iconbtn" id="b-reload" aria-label="最新にする">⟳</button></header>
+    <div id="view"></div>
+  </section>
+</div>
+
+<button class="fab hide" id="fab" aria-label="在庫を追加">＋</button>
+<nav id="nav" class="hide"><div class="in">
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+  <button data-v="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg>在庫</button>
+  <button data-v="sold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>売却済</button>
+  <button data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>アカウント</button>
+</div></nav>
+
+<div class="sheet-bg" id="sbg"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sbody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+// ============ 設定（パソコン版と同じクラウド。公開用キーなので載せても安全：データはログインと鍵で守られる） ============
+const URL0 = "https://oywznddjjehwzfckljsy.supabase.co";
+const KEY = "sb_publishable_unGk5t2hIKKnnFkd4Okp7w_6MghP4py";
+const CONFIRMED = URL0 + "/functions/v1/confirmed";
+const GAMES = ["ポケモン", "ワンピース", "遊戯王", "ドラゴンボール", "その他"];
+const COND = {BOX: ["シュリンク付き", "シュリンクなし", "ペリペリなし", "段ボール未開封", "段ボール開封済", "未開封"],
+              "シングル": ["美品", "キズあり", "PSA10"]};
+const DEF = {default_platform: "メルカリ", default_shipping: {BOX: 750, "シングル": 230}, include_costs: true,
+  fees: {"メルカリ": 10, "Yahoo!フリマ": 5, "ラクマ": 10, "スニダン": 10, "店舗買取": 0, "手渡し": 0}, change_days: 7};
+const PCOL = {"メルカリ":"#ff8a8a","Yahoo!フリマ":"#fcd34d","ラクマ":"#f9a8d4","スニダン":"#e5e7eb","店舗買取":"#86efac","手渡し":"#c4b5fd","未定":"#9ca3af",
+  "シュリンク付き":"#8ab4ff","シュリンクなし":"#ffb07a","ペリペリなし":"#ffd666","未開封":"#5eead4","段ボール未開封":"#fdba74","段ボール開封済":"#d6d3d1","美品":"#7dd3fc","キズあり":"#d8b4fe","PSA10":"#fca5a5"};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const int = (v, d = 0) => { const n = parseInt(String(v ?? "").replace(/[^\d-]/g, ""), 10); return isNaN(n) ? d : n; };
+const yen = v => v == null || v === "" ? "—" : (v < 0 ? "¥-" : "¥") + Math.abs(Math.round(v)).toLocaleString("ja-JP");
+const sy = v => { const a = Math.abs(v); return (v < 0 ? "-" : "") + (a >= 10000 ? (a / 10000).toFixed(1).replace(/\.0$/, "") + "万" : a.toLocaleString("ja-JP")); };
+const pill = t => t ? `<span class="pill" style="color:${PCOL[t]||"#dfe2f5"};background:${(PCOL[t]||"#ffffff")}2e">${esc(t)}</span>` : "";
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const nowStr = () => today() + " " + new Date().toTimeString().slice(0, 8);
+const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2600); }
+function store(k, v) { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+
+// ============ 通信 ============
+let session = load("tcg_session");
+async function api(method, path, body, auth = true, extra = {}) {
+  const h = {apikey: KEY, "Content-Type": "application/json", ...extra};
+  if (auth) h.Authorization = "Bearer " + await token();
+  const r = await fetch(URL0 + path, {method, headers: h, body: body == null ? undefined : JSON.stringify(body)});
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+  if (!r.ok) { const code = j && (j.error_code || j.code || j.error) || ""; const m = j && (j.msg || j.message || j.error_description) || txt;
+    const e = new Error(jaErr(code, m, r.status)); e.status = r.status; e.code = code; throw e; }
+  return j;
+}
+function jaErr(code, m, st) {
+  const t = {invalid_credentials: "メールアドレスかパスワードが違います。", user_already_exists: "このメールアドレスは登録済みです。「ログイン」を押してください。",
+    email_exists: "このメールアドレスは登録済みです。「ログイン」を押してください。", weak_password: "パスワードが短すぎます（6文字以上）。",
+    email_not_confirmed: "メールの確認がまだです。届いたメールのリンクを押してから、ログインしてください。", validation_failed: "メールアドレスの形が正しくないようです。",
+    over_request_rate_limit: "短い時間に何度も試したため、少し待ってから試してください。"};
+  if (t[code]) return t[code]; if (/Invalid login/.test(m)) return t.invalid_credentials;
+  if (st === 401) return "ログインの有効期限が切れました。もう一度ログインしてください。";
+  return `エラーが起きました（${st}）：${m}`;
+}
+function keep(res) {
+  session = {access: res.access_token, refresh: res.refresh_token, exp: Date.now() + (res.expires_in || 3600) * 1000 - 60000,
+             uid: res.user && res.user.id || session?.uid, email: res.user && res.user.email || session?.email};
+  store("tcg_session", session);
+}
+async function token() {
+  if (!session) throw new Error("ログインしていません");
+  if (Date.now() < session.exp) return session.access;
+  try { keep(await api("POST", "/auth/v1/token?grant_type=refresh_token", {refresh_token: session.refresh}, false)); }
+  catch (e) { logout(); throw new Error("ログインの有効期限が切れました。もう一度ログインしてください。"); }
+  return session.access;
+}
+function logout() { session = null; store("tcg_session"); showLogin(); }
+
+// ============ データ（パソコン版と同じ「tcg_rows」を読み書きする） ============
+let S = {items: [], exp: [], ph: [], set: {...DEF}};
+async function pull() {
+  const rows = [];
+  for (let off = 0; ; off += 1000) {
+    const page = await api("GET", `/rest/v1/tcg_rows?select=tbl,uid,data,updated_at&deleted=eq.false&order=tbl,uid&limit=1000&offset=${off}`);
+    rows.push(...page); if (page.length < 1000) break;
+  }
+  const items = [], exp = [], ph = [], set = JSON.parse(JSON.stringify(DEF));
+  for (const r of rows) {
+    const d = r.data || {};
+    if (r.tbl === "items") items.push({uid: r.uid, ...d});
+    else if (r.tbl === "expenses") exp.push(d);
+    else if (r.tbl === "price_history") ph.push(d);
+    else if (r.tbl === "settings") { try { const v = JSON.parse(d.value); set[r.uid] = (set[r.uid] && typeof v === "object" && !Array.isArray(v)) ? {...set[r.uid], ...v} : v; } catch (e) {} }
+  }
+  S = {items, exp, ph, set}; store("tcg_cache", S);
+}
+async function saveItem(it) {   // 1行を保存（パソコン版には次の同期で届く）
+  const {uid: u, ...data} = it;
+  await api("POST", "/rest/v1/tcg_rows?on_conflict=user_id,tbl,uid",
+    [{user_id: session.uid, tbl: "items", uid: u, deleted: false, updated_at: Date.now(), data}], true,
+    {Prefer: "resolution=merge-duplicates,return=minimal"});
+}
+async function deleteItem(u) {
+  await api("POST", "/rest/v1/tcg_rows?on_conflict=user_id,tbl,uid",
+    [{user_id: session.uid, tbl: "items", uid: u, deleted: true, updated_at: Date.now(), data: null}], true,
+    {Prefer: "resolution=merge-duplicates,return=minimal"});
+}
+
+// ============ 計算（パソコン版と同じ式） ============
+const fee = (pf, total) => Math.floor(total * (parseFloat((S.set.fees || {})[pf]) || 0) / 100);
+function unreal(it) {
+  if (it.status !== "保有中" || !it.market_price) return null;
+  const q = int(it.quantity, 1), p = int(it.market_price);
+  const f = S.set.include_costs ? fee(S.set.default_platform, p) : 0;
+  const sh = S.set.include_costs ? int((S.set.default_shipping || {})[it.kind || "BOX"]) : 0;
+  return (p - f - sh - int(it.purchase_price)) * q;
+}
+function real(it) {
+  if (it.status !== "売却済" || it.sold_price == null || it.sold_price === "") return null;
+  const q = int(it.quantity, 1);
+  return int(it.sold_price) * q - int(it.sold_fee) - int(it.sold_shipping) - int(it.purchase_price) * q;
+}
+function changes() {   // 値動き：設定の日数前の相場と比べる
+  const days = int(S.set.change_days, 7), t0 = new Date(Date.now() - days * 864e5), target = t0.toISOString().slice(0, 10), td = today();
+  const per = {};
+  for (const r of S.ph) { if (!r.item_uid || !r.price || r.source === "買取価格") continue;
+    const d = String(r.fetched_at || "").slice(0, 10); ((per[r.item_uid] ||= {})[d] ||= []).push(int(r.price)); }
+  const out = {};
+  for (const it of S.items) {
+    if (it.status !== "保有中" || !it.market_price || !per[it.uid]) continue;
+    const ds = Object.keys(per[it.uid]).filter(d => d < td).sort(); if (!ds.length) continue;
+    const before = ds.filter(d => d <= target), pd = before.length ? before[before.length - 1] : ds[0];
+    const a = per[it.uid][pd].sort((x, y) => x - y), past = a.length % 2 ? a[(a.length - 1) / 2] : Math.round((a[a.length/2-1] + a[a.length/2]) / 2);
+    if (!past) continue; const diff = int(it.market_price) - past; out[it.uid] = {past, pd, diff, pct: diff / past * 100};
+  }
+  return out;
+}
+function summary() {
+  const hold = S.items.filter(i => i.status === "保有中");
+  const cost = hold.reduce((s, i) => s + int(i.purchase_price) * int(i.quantity, 1), 0);
+  const value = hold.reduce((s, i) => s + int(i.market_price) * int(i.quantity, 1), 0);
+  const un = hold.reduce((s, i) => s + (unreal(i) || 0), 0);
+  const sales = S.items.filter(i => i.status === "売却済").reduce((s, i) => s + (real(i) || 0), 0);
+  const exps = S.exp.reduce((s, e) => s + int(e.quantity, 1) * int(e.unit_price), 0);
+  return {cost, value, un, sales, exps, realNet: sales - exps, missing: hold.filter(i => !i.market_price).length};
+}
+
+// ============ 画面 ============
+let view = "home", fKind = "すべて", fGame = "すべて", q = "";
+const sign = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+function render() {
+  $("#ttl").textContent = {home: "ホーム", stock: "在庫", sold: "売却済", more: "アカウント"}[view];
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
+  $("#fab").classList.toggle("hide", view !== "stock");
+  $("#view").innerHTML = ({home: vHome, stock: vStock, sold: vSold, more: vMore})[view]();
+}
+function vHome() {
+  const s = summary(), ch = changes();
+  const drops = S.items.filter(i => ch[i.uid] && ch[i.uid].diff < 0).map(i => ({i, c: ch[i.uid], t: ch[i.uid].diff * int(i.quantity, 1)}))
+    .sort((a, b) => a.t - b.t).slice(0, 5);
+  const games = {}; S.items.filter(i => i.status === "保有中").forEach(i => { const g = i.category || "ポケモン"; games[g] = (games[g] || 0) + (unreal(i) || 0); });
+  const gl = Object.entries(games).sort((a, b) => b[1] - a[1]), gm = Math.max(1, ...gl.map(g => Math.abs(g[1])));
+  const months = {}; S.items.filter(i => i.status === "売却済").forEach(i => { const m = String(i.sold_date || i.created_at || "").slice(0, 7); if (m.length === 7) months[m] = (months[m] || 0) + (real(i) || 0); });
+  S.exp.forEach(e => { const m = String(e.date || e.created_at || "").slice(0, 7); if (m.length === 7) months[m] = (months[m] || 0) - int(e.quantity, 1) * int(e.unit_price); });
+  const ml = Object.entries(months).sort().slice(-6), mm = Math.max(1, ...ml.map(m => Math.abs(m[1])));
+  return `<div class="cards">
+    <div class="card big"><div class="t">💎 在庫の評価額（相場×個数）</div><div class="v">${yen(s.value)}</div>
+      <div class="t">購入額 ${yen(s.cost)}${s.missing ? `・相場未取得 ${s.missing}件` : ""}</div></div>
+    <div class="card"><div class="t">📈 含み益</div><div class="v ${sign(s.un)}">${yen(s.un)}</div></div>
+    <div class="card"><div class="t">💰 確定利益</div><div class="v ${sign(s.realNet)}">${yen(s.realNet)}</div></div>
+    <div class="card"><div class="t">💳 合計購入金額</div><div class="v">${yen(s.cost)}</div></div>
+    <div class="card"><div class="t">🧾 開封・経費</div><div class="v ${s.exps ? "neg" : ""}">${yen(s.exps)}</div></div>
+  </div>
+  <div class="sec">📉 値下がりが大きい在庫<span>${{1:"前日",7:"1週間前",30:"1か月前"}[int(S.set.change_days,7)] || ""}と比べて</span></div>
+  ${drops.length ? `<div class="list">${drops.map(d => `<div class="item" data-u="${d.i.uid}"><div class="n">${esc(d.i.name)}</div>
+     <div class="p neg">▼ ${Math.abs(d.c.diff).toLocaleString()}円</div><div class="m">${pill(d.i.condition)}×${int(d.i.quantity,1)}</div>
+     <div class="d neg">${d.c.pct.toFixed(1)}%</div></div>`).join("")}</div>` : `<div class="card empty">値下がりしている在庫はありません 🎉</div>`}
+  <div class="sec">🎮 ゲーム別の含み益</div>
+  <div class="card bars">${gl.length ? gl.map(([g, v]) => `<div class="bar"><div>${esc(g)}</div><div class="track"><div class="fill ${v < 0 ? "neg" : ""}" style="width:${Math.max(3, Math.abs(v) / gm * 100)}%"></div></div><div class="num ${sign(v)}">${yen(v)}</div></div>`).join("") : `<div class="empty">在庫がありません</div>`}</div>
+  <div class="sec">💰 月ごとの収支</div>
+  <div class="card bars">${ml.length ? ml.map(([m, v]) => `<div class="bar"><div>${m.slice(0,4)}/${+m.slice(5)}</div><div class="track"><div class="fill ${v < 0 ? "neg" : ""}" style="width:${Math.max(3, Math.abs(v) / mm * 100)}%"></div></div><div class="num ${sign(v)}">${yen(v)}</div></div>`).join("") : `<div class="empty">売れた商品や経費が入ると表示されます</div>`}</div>
+  <p class="note">相場はパソコン版が自動で更新して、ここに届きます。</p>`;
+}
+function filterChips(sold) {
+  const ks = ["すべて", "BOX", "シングル"], gs = ["すべて", ...GAMES];
+  return `<div class="chips">${ks.map(k => `<button class="chip ${fKind === k ? "on" : ""}" data-k="${k}">${k === "シングル" ? "シングル" : k}</button>`).join("")}</div>
+  <div class="chips" style="margin-top:8px">${gs.map(g => `<button class="chip ${fGame === g ? "on" : ""}" data-g="${g}">${g}</button>`).join("")}</div>
+  <input class="search" id="q" placeholder="🔍 名前・型番で探す" value="${esc(q)}">`;
+}
+function pick(status) {
+  const qq = q.trim().toLowerCase();
+  return S.items.filter(i => i.status === status && (fKind === "すべて" || (i.kind || "BOX") === fKind) && (fGame === "すべて" || (i.category || "ポケモン") === fGame)
+    && (!qq || [i.name, i.card_code, i.card_number, i.memo].some(x => String(x || "").toLowerCase().includes(qq))));
+}
+function vStock() {
+  const ch = changes(), list = pick("保有中").sort((a, b) => String(a.name).localeCompare(String(b.name), "ja"));
+  return filterChips() + (list.length ? `<div class="list">${list.map(i => { const u = unreal(i), c = ch[i.uid];
+    return `<div class="item" data-u="${i.uid}"><div class="n">${esc(i.name || "(名前なし)")}</div><div class="p">${yen(i.market_price ? int(i.market_price) : null)}</div>
+    <div class="m">${pill(i.condition)}<span>×${int(i.quantity, 1)}</span>${i.card_code ? `<span>${esc(i.card_code)} ${esc(i.card_number || "")}</span>` : ""}</div>
+    <div class="d"><span class="${sign(u)}">${u == null ? "相場未取得" : "含み益 " + yen(u)}</span>${c && c.diff ? ` <span class="${sign(c.diff)}">${c.diff > 0 ? "▲" : "▼"}${Math.abs(c.pct).toFixed(1)}%</span>` : ""}</div></div>`; }).join("")}</div>`
+    : `<div class="empty">在庫がありません。右下の＋から追加できます。</div>`);
+}
+function vSold() {
+  const list = pick("売却済").sort((a, b) => String(b.sold_date || "").localeCompare(String(a.sold_date || "")));
+  return filterChips() + (list.length ? `<div class="list">${list.map(i => { const r = real(i);
+    return `<div class="item" data-u="${i.uid}"><div class="n">${esc(i.name || "(名前なし)")}</div><div class="p">${yen(i.sold_price ? int(i.sold_price) : null)}</div>
+    <div class="m">${pill(i.sold_platform || "未定")}<span>×${int(i.quantity, 1)}</span><span>${esc(i.sold_date || "")}</span></div>
+    <div class="d ${sign(r)}">${r == null ? "" : "利益 " + yen(r)}</div></div>`; }).join("")}</div>` : `<div class="empty">売却済の商品はまだありません</div>`);
+}
+function vMore() {
+  return `<div class="card"><div class="t">ログイン中</div><div style="font-size:17px;margin:4px 0 2px">${esc(session?.email || "")}</div>
+    <div class="note">パソコン版と同じデータです。相場の取得はパソコン版が自動で行います。</div></div>
+    <div class="card" style="margin-top:10px"><div class="t">ホーム画面に追加すると、アプリのように使えます</div>
+    <div class="note">Safari・Chromeとも：共有ボタン（□に↑）→「ホーム画面に追加」</div></div>
+    <button class="btn" id="b-out">ログアウト</button>`;
+}
+
+// ============ 下から出る画面 ============
+function openSheet(html) { $("#sbody").innerHTML = html; $("#sbg").style.display = "block"; requestAnimationFrame(() => $("#sheet").classList.add("open")); }
+function closeSheet() { $("#sheet").classList.remove("open"); setTimeout(() => $("#sbg").style.display = "none", 220); }
+const platforms = () => ["未定", ...Object.keys(S.set.fees || DEF.fees).filter(k => k !== "未定")];
+const opt = (list, v) => list.map(x => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("");
+function detail(u) {
+  const i = S.items.find(x => x.uid === u); if (!i) return;
+  const c = changes()[u], sold = i.status === "売却済", r = real(i), un = unreal(i);
+  openSheet(`<h2>${esc(i.name || "(名前なし)")}</h2><div class="sub">${esc(i.kind || "BOX")}・${esc(i.category || "ポケモン")} ${pill(i.condition)}</div>
+  <div class="kv"><div>個数</div><div>${int(i.quantity, 1)}</div><div>購入単価</div><div>${yen(int(i.purchase_price))}</div>
+  ${sold ? `<div>販売単価</div><div>${yen(int(i.sold_price))}</div><div>販売先</div><div>${pill(i.sold_platform || "未定")}</div><div>手数料・送料</div><div>${yen(int(i.sold_fee))}・${yen(int(i.sold_shipping))}</div><div>売れた日</div><div>${esc(i.sold_date || "—")}</div><div>確定利益</div><div class="${sign(r)}">${yen(r)}</div>`
+   : `<div>相場</div><div>${yen(i.market_price ? int(i.market_price) : null)}</div><div>含み益</div><div class="${sign(un)}">${yen(un)}</div>
+      ${c ? `<div>値動き</div><div class="${sign(c.diff)}">${c.diff > 0 ? "▲" : c.diff < 0 ? "▼" : "→"} ${Math.abs(c.diff).toLocaleString()}円（${c.pct >= 0 ? "+" : ""}${c.pct.toFixed(1)}%）</div>` : ""}
+      <div>相場の更新</div><div>${esc(String(i.market_updated_at || "まだ").slice(0, 16))}</div>`}
+  ${i.card_code ? `<div>型番</div><div>${esc(i.card_code)} ${esc(i.card_number || "")}</div>` : ""}
+  ${i.memo ? `<div>メモ</div><div>${esc(i.memo)}</div>` : ""}</div>
+  ${sold ? `<label class="f">販売先を変える</label><select class="in2" id="pf">${opt(platforms(), i.sold_platform || "未定")}</select>
+     <button class="btn primary" data-act="pf" data-u="${u}">販売先を保存（手数料も計算し直し）</button>`
+   : `<button class="btn primary" data-act="sell" data-u="${u}">💴 売れた</button>`}
+  <button class="btn" data-act="edit" data-u="${u}">✏️ 編集</button>
+  <button class="btn danger" data-act="del" data-u="${u}">🗑 削除</button>`);
+}
+function sellForm(u) {
+  const i = S.items.find(x => x.uid === u), have = int(i.quantity, 1), ship = S.set.include_costs ? int((S.set.default_shipping || {})[i.kind || "BOX"]) : 0;
+  openSheet(`<h2>💴 売れた</h2><div class="sub">${esc(i.name)}（持っている数 ${have}個）</div>
+  <div class="row2"><div><label class="f">売れた数</label><input class="in2" id="s-q" type="number" inputmode="numeric" min="1" max="${have}" value="1"></div>
+  <div><label class="f">値段（1個あたり）</label><input class="in2" id="s-p" type="number" inputmode="numeric" value="${int(i.market_price) || ""}"></div></div>
+  <label class="f">販売先（あとで決めるなら「未定」）</label><select class="in2" id="s-pf">${opt(platforms(), S.set.default_platform)}</select>
+  <div class="row2"><div><label class="f">送料（1個あたり）</label><input class="in2" id="s-sh" type="number" inputmode="numeric" value="${ship}"></div>
+  <div><label class="f">売れた日</label><input class="in2" id="s-d" type="date" value="${today()}"></div></div>
+  <div class="note" id="s-prev"></div>
+  <button class="btn primary" data-act="sell-ok" data-u="${u}">売却済にする</button>`);
+  const upd = () => { const n = int($("#s-q").value, 1), p = int($("#s-p").value), f = S.set.include_costs ? fee($("#s-pf").value, p * n) : 0;
+    const pr = p * n - f - int($("#s-sh").value) * n - int(i.purchase_price) * n;
+    $("#s-prev").innerHTML = `手数料 ${yen(f)} → この売却の利益 <b class="${sign(pr)}">${yen(pr)}</b>`; };
+  ["#s-q", "#s-p", "#s-pf", "#s-sh"].forEach(s => $(s).addEventListener("input", upd)); upd();
+}
+function editForm(u) {
+  const i = u ? S.items.find(x => x.uid === u) : {kind: fKind === "シングル" ? "シングル" : "BOX", category: fGame === "すべて" ? "ポケモン" : fGame, quantity: 1, status: "保有中", purchase_date: today()};
+  const kind = i.kind || "BOX";
+  openSheet(`<h2>${u ? "✏️ 編集" : "＋ 在庫を追加"}</h2>
+  <div class="row2"><div><label class="f">種類</label><select class="in2" id="e-k">${opt(["BOX", "シングル"], kind)}</select></div>
+  <div><label class="f">ゲーム</label><select class="in2" id="e-g">${opt(GAMES, i.category || "ポケモン")}</select></div></div>
+  <label class="f">名前</label><input class="in2" id="e-n" value="${esc(i.name || "")}" placeholder="例）ストームエメラルダ">
+  <label class="f">状態</label><select class="in2" id="e-c">${opt(COND[kind], i.condition || COND[kind][0])}</select>
+  <div class="row2"><div><label class="f">個数</label><input class="in2" id="e-q" type="number" inputmode="numeric" value="${int(i.quantity, 1)}"></div>
+  <div><label class="f">購入単価</label><input class="in2" id="e-p" type="number" inputmode="numeric" value="${int(i.purchase_price) || ""}"></div></div>
+  <div class="row2"><div><label class="f">型番</label><input class="in2" id="e-cc" value="${esc(i.card_code || "")}" placeholder="例）M6a"></div>
+  <div><label class="f">番号</label><input class="in2" id="e-cn" value="${esc(i.card_number || "")}" placeholder="例）136/103"></div></div>
+  <label class="f">購入日</label><input class="in2" id="e-d" type="date" value="${esc(i.purchase_date || "")}">
+  <label class="f">メモ</label><input class="in2" id="e-m" value="${esc(i.memo || "")}">
+  <button class="btn primary" data-act="save" data-u="${u || ""}">保存</button>
+  ${u ? "" : `<div class="note">保存すると、パソコン版が次に相場を自動で取りに行きます。</div>`}`);
+  $("#e-k").addEventListener("change", e => { $("#e-c").innerHTML = opt(COND[e.target.value], COND[e.target.value][0]); });
+}
+
+// ============ 操作 ============
+async function act(a, u) {
+  const i = S.items.find(x => x.uid === u);
+  try {
+    if (a === "sell") return sellForm(u);
+    if (a === "edit") return editForm(u);
+    if (a === "pf") {
+      const pf = $("#pf").value, n = {...i, sold_platform: pf};
+      if (i.sold_price) n.sold_fee = S.set.include_costs ? fee(pf, int(i.sold_price) * int(i.quantity, 1)) : 0;
+      await saveItem(n); Object.assign(i, n); toast(`販売先を「${pf}」にしました`);
+    } else if (a === "sell-ok") {
+      const have = int(i.quantity, 1), n = Math.min(Math.max(int($("#s-q").value, 1), 1), have), p = int($("#s-p").value), pf = $("#s-pf").value;
+      const sale = {status: "売却済", sold_price: p, sold_platform: pf, sold_shipping: int($("#s-sh").value) * n,
+        sold_fee: S.set.include_costs ? fee(pf, p * n) : 0, sold_date: $("#s-d").value || today()};
+      if (n >= have) { const x = {...i, ...sale}; await saveItem(x); Object.assign(i, x); }
+      else { const rest = {...i, quantity: have - n}, part = {...i, ...sale, uid: uid(), quantity: n, created_at: nowStr()};
+        await saveItem(rest); await saveItem(part); Object.assign(i, rest); S.items.push(part); }
+      toast(n >= have ? "売却済にしました" : `${n}個を売却済にしました（残り ${have - n}個）`);
+    } else if (a === "save") {
+      const name = $("#e-n").value.trim(); if (!name) { toast("名前を入れてください"); return; }
+      const base = i || {uid: uid(), status: "保有中", created_at: nowStr(), market_price: null, search_keyword: "", rarity: ""};
+      const x = {...base, kind: $("#e-k").value, category: $("#e-g").value, name, condition: $("#e-c").value, quantity: Math.max(1, int($("#e-q").value, 1)),
+        purchase_price: int($("#e-p").value), card_code: $("#e-cc").value.trim(), card_number: $("#e-cn").value.trim(),
+        purchase_date: $("#e-d").value, memo: $("#e-m").value};
+      await saveItem(x); if (i) Object.assign(i, x); else S.items.push(x); toast(i ? "保存しました" : "追加しました");
+    } else if (a === "del") {
+      if (!$("#sbody").dataset.confirm) { $("#sbody").dataset.confirm = "1"; toast("もう一度押すと削除します"); setTimeout(() => delete $("#sbody").dataset.confirm, 3000); return; }
+      await deleteItem(u); S.items = S.items.filter(x => x.uid !== u); toast("削除しました");
+    }
+    store("tcg_cache", S); closeSheet(); render();
+  } catch (e) { toast(e.message); }
+}
+
+// ============ 起動・ログイン ============
+function showLogin() { $("#login").classList.remove("hide"); $("#main").classList.add("hide"); $("#nav").classList.add("hide"); $("#fab").classList.add("hide"); }
+function showMain() { $("#login").classList.add("hide"); $("#main").classList.remove("hide"); $("#nav").classList.remove("hide"); render(); }
+async function refresh(quiet) {
+  const b = $("#b-reload"); b.innerHTML = '<span class="spin"></span>';
+  try { await pull(); render(); if (!quiet) toast("最新にしました"); }
+  catch (e) { toast(navigator.onLine ? e.message : "インターネットにつながっていません（前回のデータを表示中）"); }
+  b.textContent = "⟳";
+}
+async function doLogin(signup) {
+  const em = $("#em").value.trim(), pw = $("#pw").value; $("#lerr").className = "err"; $("#lerr").textContent = "";
+  if (!em.includes("@")) { $("#lerr").textContent = "メールアドレスを入れてください。"; return; }
+  if (pw.length < 6) { $("#lerr").textContent = "パスワードは6文字以上にしてください。"; return; }
+  try {
+    const res = signup ? await api("POST", "/auth/v1/signup?redirect_to=" + encodeURIComponent(CONFIRMED), {email: em, password: pw}, false)
+                       : await api("POST", "/auth/v1/token?grant_type=password", {email: em, password: pw}, false);
+    if (!res || !res.access_token) { $("#lerr").className = "err ok"; $("#lerr").textContent = "📧 確認メールを送りました。メールのリンクを押してから「ログイン」してください。"; return; }
+    keep(res); store("tcg_email", em); showMain(); refresh(true);
+  } catch (e) { $("#lerr").textContent = e.message; }
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, .item"); if (!t) { if (e.target.id === "sbg") closeSheet(); return; }
+  if (t.id === "b-login") return doLogin(false);
+  if (t.id === "b-signup") return doLogin(true);
+  if (t.id === "b-reload") return refresh(false);
+  if (t.id === "b-out") return logout();
+  if (t.id === "fab") return editForm(null);
+  if (t.dataset.v) { view = t.dataset.v; window.scrollTo(0, 0); return render(); }
+  if (t.dataset.k) { fKind = t.dataset.k; return render(); }
+  if (t.dataset.g) { fGame = t.dataset.g; return render(); }
+  if (t.dataset.act) return act(t.dataset.act, t.dataset.u);
+  if (t.classList.contains("item")) return detail(t.dataset.u);
+});
+document.addEventListener("input", e => { if (e.target.id === "q") { q = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); } });
+$("#sbg").addEventListener("click", closeSheet);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && session) refresh(true); });
+$("#em").value = load("tcg_email") || "";
+const cache = load("tcg_cache"); if (cache && cache.items) S = cache;
+if (session) { showMain(); refresh(true); } else showLogin();
+}
+</script>
+</body>
+</html>
