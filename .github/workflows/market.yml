@@ -1,0 +1,24 @@
+name: みんなの相場表
+on:
+  schedule:
+    - cron: "23 */2 * * *"   # 2時間ごと（23分）
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [cloud/market_job.py, .github/workflows/market.yml]
+permissions:
+  contents: read
+  id-token: write   # GitHubの署名つき身分証（Supabaseの窓口で本人確認に使う）
+concurrency:
+  group: market
+  cancel-in-progress: false
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install playwright certifi && python -m playwright install --with-deps chromium
+      - run: python cloud/market_job.py
