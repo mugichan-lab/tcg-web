@@ -86,40 +86,40 @@ def main():
 
     db.init_db()
     db.save_settings({"ai_for_prices": False})
-    ids = {}
-    for key, spec in todo:
-        fields = {k: spec.get(k, "") for k in market.SPEC_FIELDS}
-        fields.update(status="保有中", quantity=1, purchase_price=spec.get("buy") or 0,
-                      memo="段ボール" if spec.get("memo_boxed") else "")
-        ids[db.add_item(**fields)] = (key, spec)
-    items = [db.get_item(i) for i in ids]
-
-    counts = {"warn": 0}
+    counts = {"warn": 0, "saved": 0, "empty": 0}
 
     def quiet(msg):  # ログは誰でも見られるので、商品名は出さない
         if "⚠" in msg or "💥" in msg:
             counts["warn"] += 1
 
-    pricing.PriceFetcher(db.get_settings(), log=quiet).run(items)
-
-    rows = []
-    for i, (key, spec) in ids.items():
-        it = db.get_item(i) or {}
-        per = {name: it.get(pcol) for name, (pcol, _) in db.SOURCE_COLS.items()}
-        urls = {name: it.get(ucol) or "" for name, (_, ucol) in db.SOURCE_COLS.items() if it.get(ucol)}
-        src = it.get("market_source") or ""
-        fixed = src.startswith("ワンピカ相場チャート") and it.get("market_price")
-        if not fixed and not any(per.values()):
-            continue  # 何も取れなかった商品は、前の相場を残す（一時的に取れなかっただけかもしれないので）
-        rows.append({"key": key, "spec": spec, "per_source": per, "urls": urls,
-                     "kaitori_note": it.get("kaitori_note") or "",
-                     "fixed_price": int(it["market_price"]) if fixed else None,
-                     "fixed_note": src if fixed else None})
-    saved = 0
-    for k in range(0, len(rows), 40):
-        saved += (market_api("put", {"rows": rows[k:k + 40]}) or {}).get("saved", 0)
-    print(f"相場を入れた商品 {saved}/{len(todo)}種類（取れなかった {len(todo) - len(rows)}種類・注意 {counts['warn']}件）"
-          f"・{int(time.time() - t0)}秒")
+    BATCH = 15  # 15種類ごとに相場表へ入れる（途中で止まっても、そこまでの分は残る）
+    for b in range(0, len(todo), BATCH):
+        ids = {}
+        for key, spec in todo[b:b + BATCH]:
+            fields = {k: spec.get(k, "") for k in market.SPEC_FIELDS}
+            fields.update(status="保有中", quantity=1, purchase_price=spec.get("buy") or 0,
+                          memo="段ボール" if spec.get("memo_boxed") else "")
+            ids[db.add_item(**fields)] = (key, spec)
+        pricing.PriceFetcher(db.get_settings(), log=quiet).run([db.get_item(i) for i in ids])
+        rows = []
+        for i, (key, spec) in ids.items():
+            it = db.get_item(i) or {}
+            per = {name: it.get(pcol) for name, (pcol, _) in db.SOURCE_COLS.items()}
+            urls = {name: it.get(ucol) or "" for name, (_, ucol) in db.SOURCE_COLS.items() if it.get(ucol)}
+            src = it.get("market_source") or ""
+            fixed = src.startswith("ワンピカ相場チャート") and it.get("market_price")
+            if not fixed and not any(per.values()):
+                counts["empty"] += 1
+                continue  # 何も取れなかった商品は、前の相場を残す（一時的に取れなかっただけかもしれないので）
+            rows.append({"key": key, "spec": spec, "per_source": per, "urls": urls,
+                         "kaitori_note": it.get("kaitori_note") or "",
+                         "fixed_price": int(it["market_price"]) if fixed else None,
+                         "fixed_note": src if fixed else None})
+        if rows:
+            counts["saved"] += (market_api("put", {"rows": rows}) or {}).get("saved", 0)
+        print(f"  {min(b + BATCH, len(todo))}/{len(todo)}種類 済み（相場表へ {counts['saved']}・"
+              f"取れず {counts['empty']}）・{int(time.time() - t0)}秒", flush=True)
+    print(f"完了：相場を入れた商品 {counts['saved']}/{len(todo)}種類・注意 {counts['warn']}件・{int(time.time() - t0)}秒")
 
 
 if __name__ == "__main__":
