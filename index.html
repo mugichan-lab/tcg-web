@@ -50,7 +50,7 @@ header h1{font-size:22px;margin:0;flex:1;line-height:1.2}
 .bar .num{text-align:right;white-space:nowrap}
 nav{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(var(--safe-b) + 8px);background:rgba(16,12,40,.82);
  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center}
-nav .in{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:640px}
+nav .in{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%;max-width:640px}
 nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:6px 0;display:grid;justify-items:center;gap:2px;cursor:pointer;min-height:48px}
 nav button svg{width:24px;height:24px}nav button.on{color:#fff}
 .fab{position:fixed;right:18px;bottom:calc(var(--safe-b) + 84px);width:58px;height:58px;border-radius:20px;border:0;background:var(--accent);
@@ -99,11 +99,12 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
   </section>
 </div>
 
-<button class="fab hide" id="fab" aria-label="在庫を追加">＋</button>
+<button class="fab hide" id="fab" aria-label="追加する">＋</button>
 <nav id="nav" class="hide"><div class="in">
   <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
   <button data-v="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg>在庫</button>
   <button data-v="sold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>売却済</button>
+  <button data-v="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>経費</button>
   <button data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>アカウント</button>
 </div></nav>
 
@@ -120,9 +121,20 @@ const CONFIRMED = URL0 + "/functions/v1/confirmed";
 const GAMES = ["ポケモン", "ワンピース", "遊戯王", "ドラゴンボール", "その他"];
 const COND = {BOX: ["シュリンク付き", "シュリンクなし", "ペリペリなし", "段ボール未開封", "段ボール開封済", "未開封"],
               "シングル": ["美品", "キズあり", "PSA10"]};
+// ワンピースのBOXは「テープ付き／テープカット」もある（パソコン版と同じ）
+const condFor = (kind, game) => kind === "BOX" && game === "ワンピース" ? ["テープ付き", "テープカット", ...COND.BOX] : COND[kind] || COND.BOX;
+const EXP_TYPES = ["パック開封", "BOX開封", "PSA鑑定料", "交通費", "送料・梱包資材", "その他経費"];
+const EXP_FILTERS = [["すべて", null], ["開封", ["パック開封", "BOX開封"]], ["PSA鑑定料", ["PSA鑑定料"]], ["交通費", ["交通費"]],
+                     ["送料・梱包資材", ["送料・梱包資材"]], ["その他", ["その他経費"]]];
+const guessType = t => { t = String(t || "").toLowerCase();
+  if (/psa|鑑定|bgs|ars|cgc/.test(t)) return "PSA鑑定料";
+  if (/交通|電車|新幹線|バス|タクシー|ガソリン|駐車|高速|切符|飛行機/.test(t)) return "交通費";
+  if (/送料|梱包|スリーブ|ローダー|ケース|緩衝|封筒|段ボール|ダンボール|テープ|プチプチ/.test(t)) return "送料・梱包資材";
+  return null; };
 const DEF = {default_platform: "メルカリ", default_shipping: {BOX: 750, "シングル": 230}, include_costs: true,
-  fees: {"メルカリ": 10, "Yahoo!フリマ": 5, "ラクマ": 10, "スニダン": 10, "店舗買取": 0, "手渡し": 0}, change_days: 7};
-const PCOL = {"メルカリ":"#ff8a8a","Yahoo!フリマ":"#fcd34d","ラクマ":"#f9a8d4","スニダン":"#e5e7eb","店舗買取":"#86efac","手渡し":"#c4b5fd","未定":"#9ca3af",
+  fees: {"メルカリ": 10, "Yahoo!フリマ": 5, "ヤフオク": 10, "ラクマ": 10, "スニダン": 10, "店舗買取": 0, "手渡し": 0}, change_days: 7};
+const PCOL = {"メルカリ":"#ff8a8a","Yahoo!フリマ":"#fcd34d","ヤフオク":"#fb923c","テープ付き":"#93c5fd","テープカット":"#fda4af",
+  "パック開封":"#c4b5fd","BOX開封":"#8ab4ff","PSA鑑定料":"#fca5a5","交通費":"#fcd34d","送料・梱包資材":"#6ee7b7","その他経費":"#c0c4d6","ラクマ":"#f9a8d4","スニダン":"#e5e7eb","店舗買取":"#86efac","手渡し":"#c4b5fd","未定":"#9ca3af",
   "シュリンク付き":"#8ab4ff","シュリンクなし":"#ffb07a","ペリペリなし":"#ffd666","未開封":"#5eead4","段ボール未開封":"#fdba74","段ボール開封済":"#d6d3d1","美品":"#7dd3fc","キズあり":"#d8b4fe","PSA10":"#fca5a5"};
 
 const $ = s => document.querySelector(s);
@@ -184,7 +196,7 @@ async function pull() {
   for (const r of rows) {
     const d = r.data || {};
     if (r.tbl === "items") items.push({uid: r.uid, ...d});
-    else if (r.tbl === "expenses") exp.push(d);
+    else if (r.tbl === "expenses") exp.push({uid: r.uid, ...d});
     else if (r.tbl === "price_history") ph.push(d);
     else if (r.tbl === "settings") { try { const v = JSON.parse(d.value); set[r.uid] = (set[r.uid] && typeof v === "object" && !Array.isArray(v)) ? {...set[r.uid], ...v} : v; } catch (e) {} }
   }
@@ -194,6 +206,17 @@ async function saveItem(it) {   // 1行を保存（パソコン版には次の�
   const {uid: u, ...data} = it;
   await api("POST", "/rest/v1/tcg_rows?on_conflict=user_id,tbl,uid",
     [{user_id: session.uid, tbl: "items", uid: u, deleted: false, updated_at: Date.now(), data}], true,
+    {Prefer: "resolution=merge-duplicates,return=minimal"});
+}
+async function saveRow(tbl, it) {   // 経費などの1行を保存
+  const {uid: u, ...data} = it;
+  await api("POST", "/rest/v1/tcg_rows?on_conflict=user_id,tbl,uid",
+    [{user_id: session.uid, tbl, uid: u, deleted: false, updated_at: Date.now(), data}], true,
+    {Prefer: "resolution=merge-duplicates,return=minimal"});
+}
+async function deleteRow(tbl, u) {
+  await api("POST", "/rest/v1/tcg_rows?on_conflict=user_id,tbl,uid",
+    [{user_id: session.uid, tbl, uid: u, deleted: true, updated_at: Date.now(), data: null}], true,
     {Prefer: "resolution=merge-duplicates,return=minimal"});
 }
 async function deleteItem(u) {
@@ -242,13 +265,13 @@ function summary() {
 }
 
 // ============ 画面 ============
-let view = "home", fKind = "すべて", fGame = "すべて", q = "";
+let view = "home", fKind = "すべて", fGame = "すべて", q = "", fExp = 0;
 const sign = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
 function render() {
-  $("#ttl").textContent = {home: "ホーム", stock: "在庫", sold: "売却済", more: "アカウント"}[view];
+  $("#ttl").textContent = {home: "ホーム", stock: "在庫", sold: "売却済", exp: "経費", more: "アカウント"}[view];
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
-  $("#fab").classList.toggle("hide", view !== "stock");
-  $("#view").innerHTML = ({home: vHome, stock: vStock, sold: vSold, more: vMore})[view]();
+  $("#fab").classList.toggle("hide", view !== "stock" && view !== "exp");
+  $("#view").innerHTML = ({home: vHome, stock: vStock, sold: vSold, exp: vExp, more: vMore})[view]();
 }
 function vHome() {
   const s = summary(), ch = changes();
@@ -265,17 +288,17 @@ function vHome() {
     <div class="card"><div class="t">📈 含み益</div><div class="v ${sign(s.un)}">${yen(s.un)}</div></div>
     <div class="card"><div class="t">💰 確定利益</div><div class="v ${sign(s.realNet)}">${yen(s.realNet)}</div></div>
     <div class="card"><div class="t">💳 合計購入金額</div><div class="v">${yen(s.cost)}</div></div>
-    <div class="card"><div class="t">🧾 開封・経費</div><div class="v ${s.exps ? "neg" : ""}">${yen(s.exps)}</div></div>
+    <div class="card"><div class="t">🧾 経費</div><div class="v ${s.exps ? "neg" : ""}">${yen(s.exps)}</div></div>
   </div>
   <div class="sec">📉 値下がりが大きい在庫<span>${{1:"前日",7:"1週間前",30:"1か月前"}[int(S.set.change_days,7)] || ""}と比べて</span></div>
   ${drops.length ? `<div class="list">${drops.map(d => `<div class="item" data-u="${d.i.uid}"><div class="n">${esc(d.i.name)}</div>
      <div class="p neg">▼ ${Math.abs(d.c.diff).toLocaleString()}円</div><div class="m">${pill(d.i.condition)}×${int(d.i.quantity,1)}</div>
      <div class="d neg">${d.c.pct.toFixed(1)}%</div></div>`).join("")}</div>` : `<div class="card empty">値下がりしている在庫はありません 🎉</div>`}
-  <div class="sec">🎮 ゲーム別の含み益</div>
+  <div class="sec">🎮 ジャンル別の含み益</div>
   <div class="card bars">${gl.length ? gl.map(([g, v]) => `<div class="bar"><div>${esc(g)}</div><div class="track"><div class="fill ${v < 0 ? "neg" : ""}" style="width:${Math.max(3, Math.abs(v) / gm * 100)}%"></div></div><div class="num ${sign(v)}">${yen(v)}</div></div>`).join("") : `<div class="empty">在庫がありません</div>`}</div>
   <div class="sec">💰 月ごとの収支</div>
   <div class="card bars">${ml.length ? ml.map(([m, v]) => `<div class="bar"><div>${m.slice(0,4)}/${+m.slice(5)}</div><div class="track"><div class="fill ${v < 0 ? "neg" : ""}" style="width:${Math.max(3, Math.abs(v) / mm * 100)}%"></div></div><div class="num ${sign(v)}">${yen(v)}</div></div>`).join("") : `<div class="empty">売れた商品や経費が入ると表示されます</div>`}</div>
-  <p class="note">相場はパソコン版が自動で更新して、ここに届きます。</p>`;
+  <p class="note">相場はクラウドが2時間ごとに自動で新しくして、ここに届きます。</p>`;
 }
 function filterChips(sold) {
   const ks = ["すべて", "BOX", "シングル"], gs = ["すべて", ...GAMES];
@@ -303,9 +326,38 @@ function vSold() {
     <div class="m">${pill(i.sold_platform || "未定")}<span>×${int(i.quantity, 1)}</span><span>${esc(i.sold_date || "")}</span></div>
     <div class="d ${sign(r)}">${r == null ? "" : "利益 " + yen(r)}</div></div>`; }).join("")}</div>` : `<div class="empty">売却済の商品はまだありません</div>`);
 }
+function vExp() {
+  const types = EXP_FILTERS[fExp][1];
+  const all = S.exp.map(e => ({...e, total: int(e.quantity, 1) * int(e.unit_price)}));
+  const list = all.filter(e => !types || types.includes(e.type || "パック開封"))
+    .sort((a, b) => String(b.date || b.created_at || "").localeCompare(String(a.date || a.created_at || "")));
+  const total = list.reduce((s, e) => s + e.total, 0);
+  return `<div class="chips">${EXP_FILTERS.map(([n], k) => `<button class="chip ${fExp === k ? "on" : ""}" data-ef="${k}">${n}</button>`).join("")}</div>
+  <div class="card" style="margin:10px 0"><div class="t">${types ? esc(EXP_FILTERS[fExp][0]) + "の合計" : "経費の合計"}（${list.length}件）</div>
+    <div class="v ${total ? "neg" : ""}">${yen(total)}</div></div>
+  ${list.length ? `<div class="list">${list.map(e => `<div class="item" data-e="${e.uid}"><div class="n">${esc(e.content || "(内容なし)")}</div>
+    <div class="p neg">${yen(e.total)}</div><div class="m">${pill(e.type || "パック開封")}${int(e.quantity, 1) > 1 ? `<span>${int(e.quantity, 1)}×${yen(int(e.unit_price))}</span>` : ""}</div>
+    <div class="d">${esc(String(e.date || "").replace(/-/g, "/"))}</div></div>`).join("")}</div>`
+    : `<div class="empty">まだありません。右下の＋から、PSA鑑定料や交通費などを追加できます。</div>`}`;
+}
+function expForm(u) {
+  const ft = EXP_FILTERS[fExp][1];
+  const e = u ? S.exp.find(x => x.uid === u) : {date: today(), quantity: 1, type: ft && ft.length === 1 ? ft[0] : "交通費"};
+  if (!e) return;
+  openSheet(`<h2>${u ? "✏️ 経費を編集" : "＋ 経費を追加"}</h2>
+  <label class="f">内容</label><input class="in2" id="x-c" value="${esc(e.content || "")}" placeholder="例）PSA鑑定 ナミ／電車代">
+  <div class="row2"><div><label class="f">種類</label><select class="in2" id="x-t">${opt(EXP_TYPES, e.type || "パック開封")}</select></div>
+  <div><label class="f">日付</label><input class="in2" id="x-d" type="date" value="${esc(e.date || today())}"></div></div>
+  <div class="row2"><div><label class="f">数</label><input class="in2" id="x-q" type="number" inputmode="numeric" min="1" value="${int(e.quantity, 1)}"></div>
+  <div><label class="f">単価（円）</label><input class="in2" id="x-p" type="number" inputmode="numeric" value="${int(e.unit_price) || ""}"></div></div>
+  <label class="f">メモ</label><input class="in2" id="x-m" value="${esc(e.memo || "")}">
+  <button class="btn primary" data-act="exp-save" data-u="${u || ""}">保存</button>
+  ${u ? `<button class="btn danger" data-act="exp-del" data-u="${u}">🗑 削除</button>` : ""}`);
+  $("#x-c").addEventListener("input", ev => { const g = guessType(ev.target.value); if (g && !u) $("#x-t").value = g; });
+}
 function vMore() {
   return `<div class="card"><div class="t">ログイン中</div><div style="font-size:17px;margin:4px 0 2px">${esc(session?.email || "")}</div>
-    <div class="note">パソコン版と同じデータです。相場の取得はパソコン版が自動で行います。</div></div>
+    <div class="note">パソコン版と同じデータです。相場はクラウドが2時間ごとに自動で新しくします。</div></div>
     <div class="card" style="margin-top:10px"><div class="t">ホーム画面に追加すると、アプリのように使えます</div>
     <div class="note">Safari・Chromeとも：共有ボタン（□に↑）→「ホーム画面に追加」</div></div>
     <button class="btn" id="b-out">ログアウト</button>`;
@@ -353,9 +405,9 @@ function editForm(u) {
   const kind = i.kind || "BOX";
   openSheet(`<h2>${u ? "✏️ 編集" : "＋ 在庫を追加"}</h2>
   <div class="row2"><div><label class="f">種類</label><select class="in2" id="e-k">${opt(["BOX", "シングル"], kind)}</select></div>
-  <div><label class="f">ゲーム</label><select class="in2" id="e-g">${opt(GAMES, i.category || "ポケモン")}</select></div></div>
+  <div><label class="f">ジャンル</label><select class="in2" id="e-g">${opt(GAMES, i.category || "ポケモン")}</select></div></div>
   <label class="f">名前</label><input class="in2" id="e-n" value="${esc(i.name || "")}" placeholder="例）ストームエメラルダ">
-  <label class="f">状態</label><select class="in2" id="e-c">${opt(COND[kind], i.condition || COND[kind][0])}</select>
+  <label class="f">状態</label><select class="in2" id="e-c">${opt(condFor(kind, i.category || "ポケモン"), i.condition || condFor(kind, i.category || "ポケモン")[0])}</select>
   <div class="row2"><div><label class="f">個数</label><input class="in2" id="e-q" type="number" inputmode="numeric" value="${int(i.quantity, 1)}"></div>
   <div><label class="f">購入単価</label><input class="in2" id="e-p" type="number" inputmode="numeric" value="${int(i.purchase_price) || ""}"></div></div>
   <div class="row2"><div><label class="f">型番</label><input class="in2" id="e-cc" value="${esc(i.card_code || "")}" placeholder="例）M6a"></div>
@@ -363,14 +415,31 @@ function editForm(u) {
   <label class="f">購入日</label><input class="in2" id="e-d" type="date" value="${esc(i.purchase_date || "")}">
   <label class="f">メモ</label><input class="in2" id="e-m" value="${esc(i.memo || "")}">
   <button class="btn primary" data-act="save" data-u="${u || ""}">保存</button>
-  ${u ? "" : `<div class="note">保存すると、パソコン版が次に相場を自動で取りに行きます。</div>`}`);
-  $("#e-k").addEventListener("change", e => { $("#e-c").innerHTML = opt(COND[e.target.value], COND[e.target.value][0]); });
+  ${u ? "" : `<div class="note">保存すると、次のクラウドの自動更新（2時間ごと）で相場が入ります。</div>`}`);
+  const recond = () => { const cur = $("#e-c").value, list = condFor($("#e-k").value, $("#e-g").value);
+    $("#e-c").innerHTML = opt(list, list.includes(cur) ? cur : list[0]); };
+  $("#e-k").addEventListener("change", recond); $("#e-g").addEventListener("change", recond);
 }
 
 // ============ 操作 ============
 async function act(a, u) {
   const i = S.items.find(x => x.uid === u);
   try {
+    if (a === "exp-save") {
+      const content = $("#x-c").value.trim(), price = int($("#x-p").value);
+      if (!content && !price) { toast("内容か金額を入れてください"); return; }
+      const old = S.exp.find(x => x.uid === u);
+      const x = {...(old || {uid: uid(), created_at: nowStr(), source_item_uid: null}), content, type: $("#x-t").value,
+        date: $("#x-d").value || today(), quantity: Math.max(1, int($("#x-q").value, 1)), unit_price: price, memo: $("#x-m").value};
+      await saveRow("expenses", x); if (old) Object.assign(old, x); else S.exp.push(x);
+      toast(old ? "保存しました" : "経費を追加しました");
+      store("tcg_cache", S); closeSheet(); return render();
+    }
+    if (a === "exp-del") {
+      if (!$("#sbody").dataset.confirm) { $("#sbody").dataset.confirm = "1"; toast("もう一度押すと削除します"); setTimeout(() => delete $("#sbody").dataset.confirm, 3000); return; }
+      await deleteRow("expenses", u); S.exp = S.exp.filter(x => x.uid !== u); toast("削除しました");
+      store("tcg_cache", S); closeSheet(); return render();
+    }
     if (a === "sell") return sellForm(u);
     if (a === "edit") return editForm(u);
     if (a === "pf") {
@@ -426,11 +495,13 @@ document.addEventListener("click", e => {
   if (t.id === "b-signup") return doLogin(true);
   if (t.id === "b-reload") return refresh(false);
   if (t.id === "b-out") return logout();
-  if (t.id === "fab") return editForm(null);
+  if (t.id === "fab") return view === "exp" ? expForm(null) : editForm(null);
   if (t.dataset.v) { view = t.dataset.v; window.scrollTo(0, 0); return render(); }
   if (t.dataset.k) { fKind = t.dataset.k; return render(); }
   if (t.dataset.g) { fGame = t.dataset.g; return render(); }
+  if (t.dataset.ef) { fExp = int(t.dataset.ef); return render(); }
   if (t.dataset.act) return act(t.dataset.act, t.dataset.u);
+  if (t.classList.contains("item") && t.dataset.e) return expForm(t.dataset.e);
   if (t.classList.contains("item")) return detail(t.dataset.u);
 });
 document.addEventListener("input", e => { if (e.target.id === "q") { q = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); } });
