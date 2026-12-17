@@ -5,75 +5,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="トレカ収支">
-<meta name="theme-color" content="#2a1f5a">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>トレカ収支マネージャー</title>
 <style>
-/* スマホ版：パソコン版と同じ、暗いグラデーション＋半透明のガラス風パネル */
-:root{--bg1:#3b1d5e;--bg2:#26245c;--bg3:#0f3d52;--glass:rgba(255,255,255,.08);--glass2:rgba(255,255,255,.14);
- --line:rgba(255,255,255,.13);--ink:#f4f5fb;--sub:#b9bdd8;--muted:#8b90b0;--green:#4ade80;--red:#ff7a8a;
- --accent:linear-gradient(90deg,#ff5fa2,#7b6cff);--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
+/* スマホ版：DMMマイカのような、白地＋赤のアクセントのすっきりした画面 */
+:root{--bg:#ffffff;--ink:#222;--sub:#6b6f7b;--muted:#9a9ea9;--line:#e6e7eb;--box:#f2f3f5;--red:#e8383d;--green:#2f8f62;
+ --up:#e8383d;--down:#2f6fd6;--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:linear-gradient(135deg,var(--bg1),var(--bg2) 45%,var(--bg3)) fixed;color:var(--ink);
- font:16px/1.5 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
-.app{max-width:640px;margin:0 auto;padding:calc(var(--safe-t) + 14px) 16px calc(var(--safe-b) + 96px)}
-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-header h1{font-size:22px;margin:0;flex:1;line-height:1.2}
-.iconbtn{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
-.card .t{color:var(--sub);font-size:13px}.card .v{font-size:24px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
-.card.big{grid-column:1/-1;padding:18px}.card.big .v{font-size:34px}
-.pos{color:var(--green)}.neg{color:var(--red)}
-.sec{margin:22px 0 10px;font-size:15px;color:var(--sub);display:flex;justify-content:space-between;align-items:center}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--sub);font-size:14px;cursor:pointer}
-.chip.on{background:var(--glass2);color:#fff;border-color:rgba(255,255,255,.35)}
-.search{width:100%;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--glass);padding:0 14px;font-size:16px;margin:10px 0}
-.list{display:flex;flex-direction:column;gap:10px}
-.item{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;cursor:pointer}
-.item .n{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item .m{color:var(--sub);font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.item .p{text-align:right;font-weight:700;white-space:nowrap}.item .d{text-align:right;font-size:13px;white-space:nowrap}
-.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.12);color:#dfe2f5}
-.empty{color:var(--muted);text-align:center;padding:30px 10px}
-.bars{display:flex;flex-direction:column;gap:8px}
-.bar{display:grid;grid-template-columns:5.5em 1fr 6.5em;gap:8px;align-items:center;font-size:13px}
-.bar .track{height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
-.bar .fill{height:100%;border-radius:6px;background:var(--accent)}.bar .fill.neg{background:var(--red)}
-.bar .num{text-align:right;white-space:nowrap}
-nav{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(var(--safe-b) + 8px);background:rgba(16,12,40,.82);
- backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center}
-nav .in{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%;max-width:640px}
-nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:6px 0;display:grid;justify-items:center;gap:2px;cursor:pointer;min-height:48px}
-nav button svg{width:24px;height:24px}nav button.on{color:#fff}
-.fab{position:fixed;right:18px;bottom:calc(var(--safe-b) + 84px);width:58px;height:58px;border-radius:20px;border:0;background:var(--accent);
- color:#fff;font-size:30px;box-shadow:0 8px 24px rgba(123,108,255,.45);cursor:pointer}
-/* 下から出るシート */
-.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:#221c4d;border-radius:22px 22px 0 0;
+.app{max-width:640px;margin:0 auto;padding:0 0 calc(var(--safe-b) + 40px)}
+.top{position:sticky;top:0;z-index:10;background:#fff;padding-top:var(--safe-t);box-shadow:0 1px 0 var(--line)}
+.bar1{display:flex;align-items:center;gap:6px;padding:10px 14px 4px}
+.logo{display:flex;align-items:center;gap:8px;flex:1;font-weight:900;font-size:21px;letter-spacing:-.5px}
+.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#e8383d,#7b3cff);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px}
+.iconbtn{width:42px;height:42px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:#333;border-radius:12px}
+.iconbtn svg{width:26px;height:26px}
+.tabs{display:flex;padding:0 4px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1 0 auto;border:0;background:none;padding:10px 10px 9px;font-size:14.5px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--red);border-bottom-color:var(--red)}
+.pad{padding:14px 16px}
+.lbl{color:var(--sub);font-size:14px;display:flex;align-items:center;gap:6px}
+.total{display:flex;align-items:center;justify-content:space-between}
+.total .v{font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.15}
+.total .v small{font-size:26px;margin-left:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
+.stat{background:var(--box);border-radius:14px;padding:10px 6px;text-align:center}
+.stat .t{color:var(--sub);font-size:12.5px}.stat .v{font-size:19px;font-weight:800;white-space:nowrap}
+.chart{position:relative;margin:8px 0 2px}.chart svg{width:100%;height:190px;display:block;touch-action:pan-y}
+.tip{position:absolute;top:0;transform:translateX(-50%);background:#222;color:#fff;font-size:12px;padding:3px 8px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.periods{display:flex;gap:8px;margin:10px 0 4px}
+.periods button{flex:1;height:36px;border-radius:999px;border:1.5px solid #444;background:#fff;font-size:15px;cursor:pointer;padding:0}
+.periods button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.rows{margin-top:10px}
+.grow{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:14px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.grow .n{font-size:16px}.grow .a{font-size:17px;font-weight:600;white-space:nowrap}.grow .c{color:var(--sub);white-space:nowrap}
+.dbtn{border:1.5px solid #444;background:#fff;border-radius:10px;padding:4px 12px;font-size:14px;cursor:pointer}
+.sec{margin:22px 0 8px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.sec::before{content:"";width:5px;height:20px;background:var(--red);border-radius:2px}
+.sec span{margin-left:auto;font-size:12px;font-weight:400;color:var(--sub)}
+.pos{color:var(--up)}.neg{color:var(--down)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.chip{flex:none;padding:6px 14px;border-radius:999px;border:1.5px solid #d5d7dd;background:#fff;color:#444;font-size:14px;cursor:pointer}
+.chip.on{background:#222;border-color:#222;color:#fff}
+.tools{display:flex;gap:8px;margin:10px 0}
+.search{flex:1;height:42px;border-radius:12px;border:0;background:var(--box);padding:0 14px;font-size:16px}
+.sort{height:42px;border-radius:12px;border:0;background:var(--box);padding:0 10px;font-size:14px}
+.list{display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:52px 1fr auto;gap:2px 12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.thumb{grid-row:1/3;width:52px;height:70px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;text-align:center;line-height:1.2;padding:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.item .n{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .m{color:var(--sub);font-size:12.5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.item .p{text-align:right;font-weight:800;white-space:nowrap;font-size:16px}.item .d{text-align:right;font-size:12.5px;white-space:nowrap}
+.item.noimg{grid-template-columns:1fr auto}
+.pill{display:inline-block;padding:0 8px;border-radius:6px;font-size:12px;color:#333}
+.sumcard{background:var(--box);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline;margin:10px 0}
+.sumcard .v{font-size:22px;font-weight:800}
+.empty{color:var(--muted);text-align:center;padding:34px 10px}
+.fab{position:fixed;right:18px;bottom:calc(var(--safe-b) + 22px);width:58px;height:58px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px rgba(232,56,61,.4);cursor:pointer;z-index:15}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;
  padding:10px 18px calc(var(--safe-b) + 22px);transform:translateY(105%);transition:transform .25s ease;z-index:21;max-width:640px;margin:0 auto}
-.sheet.open{transform:none}.sheet .grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:4px auto 12px}
-.sheet h2{font-size:19px;margin:0 0 4px}.sheet .sub{color:var(--sub);font-size:13px;margin-bottom:12px}
+.sheet{visibility:hidden}.sheet.open{transform:none;visibility:visible}.sheet .grab{width:40px;height:5px;border-radius:3px;background:#d5d7dd;margin:4px auto 12px}
+.sheet h2{font-size:19px;margin:0 0 4px}.sheet .sub{color:var(--sub);font-size:13px;margin-bottom:8px}
+.big{font-size:30px;font-weight:800;margin:4px 0}
 .kv{display:grid;grid-template-columns:7em 1fr;gap:6px 10px;font-size:15px;margin:10px 0}.kv div:nth-child(odd){color:var(--sub)}
 label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
-.in2{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);padding:0 12px;font-size:16px}
+.in2{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--box);padding:0 12px;font-size:16px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);font-size:16px;font-weight:600;cursor:pointer;margin-top:10px}
-.btn.primary{background:var(--accent);border:0}.btn.danger{color:var(--red)}
+.btn{width:100%;height:50px;border-radius:14px;border:1.5px solid #d5d7dd;background:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}.btn.danger{color:var(--red)}
 .note{font-size:13px;color:var(--sub);margin-top:6px}
-.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 90px);transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;z-index:40;pointer-events:none;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 96px);transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;z-index:40;pointer-events:none;max-width:90vw}
 .toast.show{opacity:.95}
-.login{max-width:420px;margin:8vh auto 0}.login h1{font-size:28px;margin:10px 0 6px}
+.login{max-width:420px;margin:8vh auto 0;padding:0 18px}.login h1{font-size:26px;margin:10px 0 6px}
 .err{color:var(--red);font-size:14px;min-height:1.4em;margin-top:8px}.ok{color:var(--green)}
 .hide{display:none!important}
-.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid #ccc;border-top-color:var(--red);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}.spin{animation:none}}
 </style>
@@ -94,20 +108,25 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 
   <!-- 本体 -->
   <section id="main" class="hide">
-    <header><h1 id="ttl">ホーム</h1><button class="iconbtn" id="b-reload" aria-label="最新にする">⟳</button></header>
+    <div class="top">
+      <div class="bar1">
+        <div class="logo"><i>🃏</i>トレカ収支</div>
+        <button class="iconbtn" id="b-eye" aria-label="金額を隠す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="iconbtn" id="b-reload" aria-label="最新にする"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+        <button class="iconbtn" data-v="more" aria-label="アカウント"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="11" r="2.5"/><path d="M4.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3M14 9h5M14 13h4"/></svg></button>
+      </div>
+      <nav class="tabs" id="nav">
+        <button data-v="port" class="on">ポートフォリオ</button>
+        <button data-v="cards">登録カード</button>
+        <button data-v="hist">取引履歴</button>
+        <button data-v="exp">経費</button>
+      </nav>
+    </div>
     <div id="view"></div>
   </section>
 </div>
 
 <button class="fab hide" id="fab" aria-label="追加する">＋</button>
-<nav id="nav" class="hide"><div class="in">
-  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
-  <button data-v="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg>在庫</button>
-  <button data-v="sold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>売却済</button>
-  <button data-v="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>経費</button>
-  <button data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>アカウント</button>
-</div></nav>
-
 <div class="sheet-bg" id="sbg"></div>
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sbody"></div></div>
 <div class="toast" id="toast"></div>
@@ -140,9 +159,9 @@ const PCOL = {"メルカリ":"#ff8a8a","Yahoo!フリマ":"#fcd34d","ヤフオク
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const int = (v, d = 0) => { const n = parseInt(String(v ?? "").replace(/[^\d-]/g, ""), 10); return isNaN(n) ? d : n; };
-const yen = v => v == null || v === "" ? "—" : (v < 0 ? "¥-" : "¥") + Math.abs(Math.round(v)).toLocaleString("ja-JP");
+const yen = v => hideMoney && v != null && v !== "" ? "●●●●" : v == null || v === "" ? "—" : (v < 0 ? "¥-" : "¥") + Math.abs(Math.round(v)).toLocaleString("ja-JP");
 const sy = v => { const a = Math.abs(v); return (v < 0 ? "-" : "") + (a >= 10000 ? (a / 10000).toFixed(1).replace(/\.0$/, "") + "万" : a.toLocaleString("ja-JP")); };
-const pill = t => t ? `<span class="pill" style="color:${PCOL[t]||"#dfe2f5"};background:${(PCOL[t]||"#ffffff")}2e">${esc(t)}</span>` : "";
+const pill = t => t ? `<span class="pill" style="background:${(PCOL[t]||"#d5d7dd")}66">${esc(t)}</span>` : "";
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const nowStr = () => today() + " " + new Date().toTimeString().slice(0, 8);
 const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -265,66 +284,155 @@ function summary() {
 }
 
 // ============ 画面 ============
-let view = "home", fKind = "すべて", fGame = "すべて", q = "", fExp = 0;
+let view = "port", fKind = "すべて", fGame = "すべて", q = "", fExp = 0, fPeriod = 0, fSort = "value", hideMoney = !!load("tcg_hide");
 const sign = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+// ============ 画面（DMMマイカのような「マイカード」） ============
+const GCOL = {"ポケモン": "#f5b301", "ワンピース": "#d6283b", "遊戯王": "#7a4bd8", "ドラゴンボール": "#f07a1a", "その他": "#6b7280"};
+const PERIODS = [["全期間", 0], ["90日", 90], ["60日", 60], ["30日", 30], ["7日", 7]];
+const money = v => hideMoney ? "●●●●" : (v == null ? "—" : Math.round(v).toLocaleString("ja-JP"));
+const signed = v => hideMoney ? "●●●" : (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("ja-JP"));
+function median(a) { a = a.slice().sort((x, y) => x - y); const n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : Math.round((a[n/2-1] + a[n/2]) / 2)) : 0; }
+function dailyPrices() {   // 商品ごとの 日付→その日の相場（サイトの中央値・買取価格は除く）
+  const tmp = {};
+  for (const r of S.ph) { if (!r.item_uid || !r.price || r.source === "買取価格") continue;
+    const d = String(r.fetched_at || "").slice(0, 10); if (d.length !== 10) continue;
+    ((tmp[r.item_uid] ||= {})[d] ||= []).push(int(r.price)); }
+  const per = {}; for (const u in tmp) { per[u] = {}; for (const d in tmp[u]) per[u][d] = median(tmp[u][d]); }
+  return per;
+}
+function assetHistory(days) {   // パソコン版の「資産推移」と同じ：今持っている在庫の 相場×個数 の合計
+  const hold = S.items.filter(i => i.status === "保有中"), per = dailyPrices(), td = today();
+  for (const it of hold) if (it.market_price) (per[it.uid] ||= {})[td] = int(it.market_price);
+  const ds = [...new Set(hold.flatMap(it => Object.keys(per[it.uid] || {})))].sort();
+  const since = days ? new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) : "";
+  const out = [];
+  for (const d of ds) {
+    if (d < since) continue;
+    let v = 0, c = 0;
+    for (const it of hold) {
+      const h = per[it.uid]; if (!h) continue;
+      const pd = String(it.purchase_date || "").slice(0, 10); if (pd && pd > d) continue;
+      const known = Object.keys(h).filter(k => k <= d); if (!known.length) continue;
+      v += h[known.sort().pop()] * int(it.quantity, 1); c += int(it.purchase_price) * int(it.quantity, 1);
+    }
+    out.push({d, v, c});
+  }
+  return out;
+}
+function lineChart(pts, id) {   // pts: [{d, v}] → SVG の折れ線（DMMマイカのような緑の線）
+  if (!pts.length) return `<div class="empty">相場の記録がたまると、資産の推移が表示されます</div>`;
+  const W = 340, H = 190, L = 54, R = 8, T = 10, B = 34;
+  const vs = pts.map(p => p.v); let lo = Math.min(...vs), hi = Math.max(...vs);
+  const pad = Math.max((hi - lo) * .15, hi * .05, 100); lo = Math.max(0, lo - pad); hi = hi + pad;
+  const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4 || 1))), nice = [1, 2, 5, 10].map(k => k * step).find(s => (hi - lo) / s <= 5) || step * 10;
+  lo = Math.floor(lo / nice) * nice; hi = Math.ceil(hi / nice) * nice;
+  const x = i => L + (pts.length > 1 ? (W - L - R) * i / (pts.length - 1) : (W - L - R) / 2), y = v => T + (H - T - B) * (1 - (v - lo) / ((hi - lo) || 1));
+  let g = "";
+  for (let t = lo; t <= hi + 1e-6; t += nice) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e3e4e8"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#555">${hideMoney ? "" : (t >= 10000 ? (t / 10000) + "万" : t.toLocaleString())}</text>`;
+  const n = pts.length, every = Math.max(1, Math.ceil(n / 3)); let xl = "";
+  for (let i = 0; i < n; i += every) { const dd = pts[i].d; xl += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#555">${i === 0 ? dd.slice(0, 4) + "/" : ""}${+dd.slice(5, 7)}/${+dd.slice(8)}</text>`; }
+  const path = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
+  return `<div class="chart" id="${id}" data-pts='${JSON.stringify(pts.map(p => [p.d, p.v]))}' data-geo='${JSON.stringify({W, L, R, n})}'>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}${xl}
+    <path d="${path}" fill="none" stroke="#2f8f62" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    ${n === 1 ? `<circle cx="${x(0)}" cy="${y(pts[0].v)}" r="4" fill="#2f8f62"/>` : ""}
+    <line class="cur" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#e8383d" stroke-width="1.5" opacity="0"/></svg><div class="tip hide"></div></div>`;
+}
+function chartTouch(el, clientX) {   // グラフを指でなぞると、その日の金額を出す
+  const pts = JSON.parse(el.dataset.pts), g = JSON.parse(el.dataset.geo), r = el.getBoundingClientRect();
+  const sx = (clientX - r.left) / r.width * g.W, i = Math.max(0, Math.min(g.n - 1, Math.round((sx - g.L) / ((g.W - g.L - g.R) || 1) * (g.n - 1))));
+  const px = g.L + (g.n > 1 ? (g.W - g.L - g.R) * i / (g.n - 1) : (g.W - g.L - g.R) / 2);
+  const cur = el.querySelector(".cur"); cur.setAttribute("x1", px); cur.setAttribute("x2", px); cur.setAttribute("opacity", 1);
+  const tip = el.querySelector(".tip"); tip.classList.remove("hide"); tip.style.left = (px / g.W * 100) + "%";
+  tip.textContent = `${pts[i][0].replace(/-/g, "/")}　${money(pts[i][1])}円`;
+}
+function thumb(i) {   // カード画像の代わり：ジャンルの色の札
+  const c = GCOL[i.category || "ポケモン"] || "#6b7280", t = (i.kind || "BOX") === "BOX" ? "BOX" : (i.card_code || (i.name || "").slice(0, 4));
+  return `<div class="thumb" style="background:linear-gradient(160deg,${c},${c}bb)">${esc(t)}</div>`;
+}
 function render() {
-  $("#ttl").textContent = {home: "ホーム", stock: "在庫", sold: "売却済", exp: "経費", more: "アカウント"}[view];
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
-  $("#fab").classList.toggle("hide", view !== "stock" && view !== "exp");
-  $("#view").innerHTML = ({home: vHome, stock: vStock, sold: vSold, exp: vExp, more: vMore})[view]();
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
+  $("#fab").classList.toggle("hide", view !== "cards" && view !== "exp");
+  $("#b-eye").style.opacity = hideMoney ? .45 : 1;
+  $("#view").innerHTML = ({port: vPort, cards: vCards, hist: vHist, exp: vExp, more: vMore})[view]();
 }
-function vHome() {
-  const s = summary(), ch = changes();
-  const drops = S.items.filter(i => ch[i.uid] && ch[i.uid].diff < 0).map(i => ({i, c: ch[i.uid], t: ch[i.uid].diff * int(i.quantity, 1)}))
-    .sort((a, b) => a.t - b.t).slice(0, 5);
-  const games = {}; S.items.filter(i => i.status === "保有中").forEach(i => { const g = i.category || "ポケモン"; games[g] = (games[g] || 0) + (unreal(i) || 0); });
-  const gl = Object.entries(games).sort((a, b) => b[1] - a[1]), gm = Math.max(1, ...gl.map(g => Math.abs(g[1])));
-  const months = {}; S.items.filter(i => i.status === "売却済").forEach(i => { const m = String(i.sold_date || i.created_at || "").slice(0, 7); if (m.length === 7) months[m] = (months[m] || 0) + (real(i) || 0); });
-  S.exp.forEach(e => { const m = String(e.date || e.created_at || "").slice(0, 7); if (m.length === 7) months[m] = (months[m] || 0) - int(e.quantity, 1) * int(e.unit_price); });
-  const ml = Object.entries(months).sort().slice(-6), mm = Math.max(1, ...ml.map(m => Math.abs(m[1])));
-  return `<div class="cards">
-    <div class="card big"><div class="t">💎 在庫の評価額（相場×個数）</div><div class="v">${yen(s.value)}</div>
-      <div class="t">購入額 ${yen(s.cost)}${s.missing ? `・相場未取得 ${s.missing}件` : ""}</div></div>
-    <div class="card"><div class="t">📈 含み益</div><div class="v ${sign(s.un)}">${yen(s.un)}</div></div>
-    <div class="card"><div class="t">💰 確定利益</div><div class="v ${sign(s.realNet)}">${yen(s.realNet)}</div></div>
-    <div class="card"><div class="t">💳 合計購入金額</div><div class="v">${yen(s.cost)}</div></div>
-    <div class="card"><div class="t">🧾 経費</div><div class="v ${s.exps ? "neg" : ""}">${yen(s.exps)}</div></div>
-  </div>
-  <div class="sec">📉 値下がりが大きい在庫<span>${{1:"前日",7:"1週間前",30:"1か月前"}[int(S.set.change_days,7)] || ""}と比べて</span></div>
-  ${drops.length ? `<div class="list">${drops.map(d => `<div class="item" data-u="${d.i.uid}"><div class="n">${esc(d.i.name)}</div>
-     <div class="p neg">▼ ${Math.abs(d.c.diff).toLocaleString()}円</div><div class="m">${pill(d.i.condition)}×${int(d.i.quantity,1)}</div>
-     <div class="d neg">${d.c.pct.toFixed(1)}%</div></div>`).join("")}</div>` : `<div class="card empty">値下がりしている在庫はありません 🎉</div>`}
-  <div class="sec">🎮 ジャンル別の含み益</div>
-  <div class="card bars">${gl.length ? gl.map(([g, v]) => `<div class="bar"><div>${esc(g)}</div><div class="track"><div class="fill ${v < 0 ? "neg" : ""}" style="width:${Math.max(3, Math.abs(v) / gm * 100)}%"></div></div><div class="num ${sign(v)}">${yen(v)}</div></div>`).join("") : `<div class="empty">在庫がありません</div>`}</div>
-  <div class="sec">💰 月ごとの収支</div>
-  <div class="card bars">${ml.length ? ml.map(([m, v]) => `<div class="bar"><div>${m.slice(0,4)}/${+m.slice(5)}</div><div class="track"><div class="fill ${v < 0 ? "neg" : ""}" style="width:${Math.max(3, Math.abs(v) / mm * 100)}%"></div></div><div class="num ${sign(v)}">${yen(v)}</div></div>`).join("") : `<div class="empty">売れた商品や経費が入ると表示されます</div>`}</div>
-  <p class="note">相場はクラウドが2時間ごとに自動で新しくして、ここに届きます。</p>`;
+function vPort() {
+  const hold = S.items.filter(i => i.status === "保有中");
+  const value = hold.reduce((s, i) => s + int(i.market_price) * int(i.quantity, 1), 0);
+  const count = hold.reduce((s, i) => s + int(i.quantity, 1), 0);
+  const un = hold.reduce((s, i) => s + (unreal(i) || 0), 0);
+  const genres = {};
+  for (const i of hold) { const g = i.category || "ポケモン"; (genres[g] ||= {v: 0, n: 0}); genres[g].v += int(i.market_price) * int(i.quantity, 1); genres[g].n += int(i.quantity, 1); }
+  const gl = Object.entries(genres).sort((a, b) => b[1].v - a[1].v);
+  const hist = assetHistory(PERIODS[fPeriod][1]);
+  const ch = changes(), movers = hold.filter(i => ch[i.uid] && ch[i.uid].diff).map(i => ({i, c: ch[i.uid]}))
+    .sort((a, b) => Math.abs(b.c.diff * int(b.i.quantity, 1)) - Math.abs(a.c.diff * int(a.i.quantity, 1))).slice(0, 5);
+  const missing = hold.filter(i => !i.market_price).length;
+  return `<div class="pad">
+    <div class="lbl">総資産</div>
+    <div class="total"><div class="v">${money(value)}<small>円</small></div></div>
+    <div class="stats">
+      <div class="stat"><div class="t">登録枚数</div><div class="v">${count.toLocaleString()}枚</div></div>
+      <div class="stat"><div class="t">ジャンル数</div><div class="v">${gl.length}ジャンル</div></div>
+      <div class="stat"><div class="t">含み益</div><div class="v ${sign(un)}">${signed(un)}円</div></div>
+    </div>
+    ${lineChart(hist.map(h => ({d: h.d, v: h.v})), "ch-port")}
+    <div class="periods">${PERIODS.map(([n], k) => `<button class="${fPeriod === k ? "on" : ""}" data-pp="${k}">${n}</button>`).join("")}</div>
+    <div class="rows">
+      <div class="grow" data-gg="すべて"><div class="n">総資産</div><div class="a">${money(value)}円</div><div class="c">${count}枚</div><button class="dbtn" data-gg="すべて">詳細</button></div>
+      ${gl.map(([g, x]) => `<div class="grow" data-gg="${esc(g)}"><div class="n">${esc(g)}すべて ›</div><div class="a">${money(x.v)}円</div><div class="c">${x.n}枚</div><button class="dbtn" data-gg="${esc(g)}">詳細</button></div>`).join("")}
+    </div>
+    ${missing ? `<div class="note">相場がまだ分からない在庫が${missing}件あります（総資産には入っていません）</div>` : ""}
+    <div class="sec">値動きが大きいカード<span>${{1:"前日",7:"1週間前",30:"1か月前"}[int(S.set.change_days,7)] || ""}と比べて</span></div>
+    ${movers.length ? `<div class="list">${movers.map(({i, c}) => `<div class="item" data-u="${i.uid}">${thumb(i)}<div class="n">${esc(i.name)}</div>
+       <div class="p">${money(int(i.market_price))}円</div><div class="m">${pill(i.condition)}<span>×${int(i.quantity,1)}</span></div>
+       <div class="d ${sign(c.diff)}">${c.diff > 0 ? "▲" : "▼"} ${hideMoney ? "" : Math.abs(c.diff).toLocaleString() + "円"}（${c.pct >= 0 ? "+" : ""}${c.pct.toFixed(1)}%）</div></div>`).join("")}</div>`
+      : `<div class="empty">大きく動いたカードはありません</div>`}
+    <p class="note">相場はクラウドが2時間ごとに自動で新しくして、ここに届きます。</p></div>`;
 }
-function filterChips(sold) {
+function filterChips() {
   const ks = ["すべて", "BOX", "シングル"], gs = ["すべて", ...GAMES];
-  return `<div class="chips">${ks.map(k => `<button class="chip ${fKind === k ? "on" : ""}" data-k="${k}">${k === "シングル" ? "シングル" : k}</button>`).join("")}</div>
-  <div class="chips" style="margin-top:8px">${gs.map(g => `<button class="chip ${fGame === g ? "on" : ""}" data-g="${g}">${g}</button>`).join("")}</div>
-  <input class="search" id="q" placeholder="🔍 名前・型番で探す" value="${esc(q)}">`;
+  return `<div class="chips">${ks.map(k => `<button class="chip ${fKind === k ? "on" : ""}" data-k="${k}">${k}</button>`).join("")}</div>
+  <div class="chips" style="margin-top:6px">${gs.map(g => `<button class="chip ${fGame === g ? "on" : ""}" data-g="${g}">${g}</button>`).join("")}</div>`;
 }
 function pick(status) {
   const qq = q.trim().toLowerCase();
   return S.items.filter(i => i.status === status && (fKind === "すべて" || (i.kind || "BOX") === fKind) && (fGame === "すべて" || (i.category || "ポケモン") === fGame)
     && (!qq || [i.name, i.card_code, i.card_number, i.memo].some(x => String(x || "").toLowerCase().includes(qq))));
 }
-function vStock() {
-  const ch = changes(), list = pick("保有中").sort((a, b) => String(a.name).localeCompare(String(b.name), "ja"));
-  return filterChips() + (list.length ? `<div class="list">${list.map(i => { const u = unreal(i), c = ch[i.uid];
-    return `<div class="item" data-u="${i.uid}"><div class="n">${esc(i.name || "(名前なし)")}</div><div class="p">${yen(i.market_price ? int(i.market_price) : null)}</div>
-    <div class="m">${pill(i.condition)}<span>×${int(i.quantity, 1)}</span>${i.card_code ? `<span>${esc(i.card_code)} ${esc(i.card_number || "")}</span>` : ""}</div>
-    <div class="d"><span class="${sign(u)}">${u == null ? "相場未取得" : "含み益 " + yen(u)}</span>${c && c.diff ? ` <span class="${sign(c.diff)}">${c.diff > 0 ? "▲" : "▼"}${Math.abs(c.pct).toFixed(1)}%</span>` : ""}</div></div>`; }).join("")}</div>`
-    : `<div class="empty">在庫がありません。右下の＋から追加できます。</div>`);
+function vCards() {
+  const ch = changes(), list = pick("保有中");
+  const val = i => int(i.market_price) * int(i.quantity, 1), chg = i => ch[i.uid] ? ch[i.uid].pct : 0;
+  list.sort({value: (a, b) => val(b) - val(a), up: (a, b) => chg(b) - chg(a), down: (a, b) => chg(a) - chg(b),
+             name: (a, b) => String(a.name).localeCompare(String(b.name), "ja")}[fSort] || (() => 0));
+  const total = list.reduce((s, i) => s + val(i), 0);
+  return `<div class="pad">${filterChips()}
+    <div class="tools"><input class="search" id="q" placeholder="🔍 名前・型番で探す" value="${esc(q)}">
+    <select class="sort" id="sort">${[["value","評価額順"],["up","値上がり順"],["down","値下がり順"],["name","名前順"]].map(([k, n]) => `<option value="${k}" ${fSort === k ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div class="sumcard"><span class="lbl">${list.length}件・${list.reduce((s, i) => s + int(i.quantity, 1), 0)}枚</span><span class="v">${money(total)}円</span></div>
+    ${list.length ? `<div class="list">${list.map(i => { const c = ch[i.uid], u = unreal(i);
+      return `<div class="item" data-u="${i.uid}">${thumb(i)}<div class="n">${esc(i.name || "(名前なし)")}</div>
+      <div class="p">${i.market_price ? money(int(i.market_price)) + "円" : "—"}</div>
+      <div class="m">${pill(i.condition)}<span>×${int(i.quantity, 1)}</span>${i.card_code ? `<span>${esc(i.card_code)} ${esc(i.card_number || "")}</span>` : ""}</div>
+      <div class="d">${c && c.diff ? `<span class="${sign(c.diff)}">${c.diff > 0 ? "▲" : "▼"}${Math.abs(c.pct).toFixed(1)}%</span> ` : ""}<span class="${sign(u)}">${u == null ? "相場未取得" : "含み益 " + signed(u)}</span></div></div>`; }).join("")}</div>`
+      : `<div class="empty">在庫がありません。右下の＋から追加できます。</div>`}</div>`;
 }
-function vSold() {
+function vHist() {
   const list = pick("売却済").sort((a, b) => String(b.sold_date || "").localeCompare(String(a.sold_date || "")));
-  return filterChips() + (list.length ? `<div class="list">${list.map(i => { const r = real(i);
-    return `<div class="item" data-u="${i.uid}"><div class="n">${esc(i.name || "(名前なし)")}</div><div class="p">${yen(i.sold_price ? int(i.sold_price) : null)}</div>
-    <div class="m">${pill(i.sold_platform || "未定")}<span>×${int(i.quantity, 1)}</span><span>${esc(i.sold_date || "")}</span></div>
-    <div class="d ${sign(r)}">${r == null ? "" : "利益 " + yen(r)}</div></div>`; }).join("")}</div>` : `<div class="empty">売却済の商品はまだありません</div>`);
+  const tot = list.reduce((s, i) => s + (real(i) || 0), 0), exps = S.exp.reduce((s, e) => s + int(e.quantity, 1) * int(e.unit_price), 0);
+  return `<div class="pad">${filterChips()}
+    <div class="stats">
+      <div class="stat"><div class="t">売れた件数</div><div class="v">${list.length}件</div></div>
+      <div class="stat"><div class="t">売れた利益</div><div class="v ${sign(tot)}">${signed(tot)}円</div></div>
+      ${fKind === "すべて" && fGame === "すべて"
+        ? `<div class="stat"><div class="t">経費を引くと</div><div class="v ${sign(tot - exps)}">${signed(tot - exps)}円</div></div>`
+        : `<div class="stat"><div class="t">1件あたり</div><div class="v ${sign(tot)}">${list.length ? signed(tot / list.length) + "円" : "—"}</div></div>`}
+    </div>
+    ${list.length ? `<div class="list">${list.map(i => { const r = real(i);
+      return `<div class="item" data-u="${i.uid}">${thumb(i)}<div class="n">${esc(i.name || "(名前なし)")}</div><div class="p">${i.sold_price ? money(int(i.sold_price)) + "円" : "—"}</div>
+      <div class="m">${pill(i.sold_platform || "未定")}<span>×${int(i.quantity, 1)}</span><span>${esc(String(i.sold_date || "").replace(/-/g, "/"))}</span></div>
+      <div class="d ${sign(r)}">${r == null ? "" : "利益 " + signed(r) + "円"}</div></div>`; }).join("")}</div>`
+      : `<div class="empty">売れた商品はまだありません</div>`}</div>`;
 }
 function vExp() {
   const types = EXP_FILTERS[fExp][1];
@@ -332,13 +440,12 @@ function vExp() {
   const list = all.filter(e => !types || types.includes(e.type || "パック開封"))
     .sort((a, b) => String(b.date || b.created_at || "").localeCompare(String(a.date || a.created_at || "")));
   const total = list.reduce((s, e) => s + e.total, 0);
-  return `<div class="chips">${EXP_FILTERS.map(([n], k) => `<button class="chip ${fExp === k ? "on" : ""}" data-ef="${k}">${n}</button>`).join("")}</div>
-  <div class="card" style="margin:10px 0"><div class="t">${types ? esc(EXP_FILTERS[fExp][0]) + "の合計" : "経費の合計"}（${list.length}件）</div>
-    <div class="v ${total ? "neg" : ""}">${yen(total)}</div></div>
-  ${list.length ? `<div class="list">${list.map(e => `<div class="item" data-e="${e.uid}"><div class="n">${esc(e.content || "(内容なし)")}</div>
-    <div class="p neg">${yen(e.total)}</div><div class="m">${pill(e.type || "パック開封")}${int(e.quantity, 1) > 1 ? `<span>${int(e.quantity, 1)}×${yen(int(e.unit_price))}</span>` : ""}</div>
+  return `<div class="pad"><div class="chips">${EXP_FILTERS.map(([n], k) => `<button class="chip ${fExp === k ? "on" : ""}" data-ef="${k}">${n}</button>`).join("")}</div>
+  <div class="sumcard"><span class="lbl">${types ? esc(EXP_FILTERS[fExp][0]) + "の合計" : "経費の合計"}（${list.length}件）</span><span class="v">${money(total)}円</span></div>
+  ${list.length ? `<div class="list">${list.map(e => `<div class="item noimg" data-e="${e.uid}"><div class="n">${esc(e.content || "(内容なし)")}</div>
+    <div class="p">${money(e.total)}円</div><div class="m">${pill(e.type || "パック開封")}${int(e.quantity, 1) > 1 ? `<span>${int(e.quantity, 1)}×${money(int(e.unit_price))}円</span>` : ""}</div>
     <div class="d">${esc(String(e.date || "").replace(/-/g, "/"))}</div></div>`).join("")}</div>`
-    : `<div class="empty">まだありません。右下の＋から、PSA鑑定料や交通費などを追加できます。</div>`}`;
+    : `<div class="empty">まだありません。右下の＋から、PSA鑑定料や交通費などを追加できます。</div>`}</div>`;
 }
 function expForm(u) {
   const ft = EXP_FILTERS[fExp][1];
@@ -356,11 +463,12 @@ function expForm(u) {
   $("#x-c").addEventListener("input", ev => { const g = guessType(ev.target.value); if (g && !u) $("#x-t").value = g; });
 }
 function vMore() {
-  return `<div class="card"><div class="t">ログイン中</div><div style="font-size:17px;margin:4px 0 2px">${esc(session?.email || "")}</div>
+  return `<div class="pad"><div class="sec">アカウント</div>
+    <div class="sumcard" style="display:block"><div class="lbl">ログイン中</div><div style="font-size:17px;margin:4px 0 2px">${esc(session?.email || "")}</div>
     <div class="note">パソコン版と同じデータです。相場はクラウドが2時間ごとに自動で新しくします。</div></div>
-    <div class="card" style="margin-top:10px"><div class="t">ホーム画面に追加すると、アプリのように使えます</div>
+    <div class="sumcard" style="display:block"><div class="lbl">ホーム画面に追加すると、アプリのように使えます</div>
     <div class="note">Safari・Chromeとも：共有ボタン（□に↑）→「ホーム画面に追加」</div></div>
-    <button class="btn" id="b-out">ログアウト</button>`;
+    <button class="btn" id="b-out">ログアウト</button></div>`;
 }
 
 // ============ 下から出る画面 ============
@@ -371,7 +479,12 @@ const opt = (list, v) => list.map(x => `<option ${x === v ? "selected" : ""}>${e
 function detail(u) {
   const i = S.items.find(x => x.uid === u); if (!i) return;
   const c = changes()[u], sold = i.status === "売却済", r = real(i), un = unreal(i);
+  const per = dailyPrices()[u] || {}; if (!sold && i.market_price) per[today()] = int(i.market_price);
+  const pts = Object.keys(per).sort().map(d => ({d, v: per[d]}));
   openSheet(`<h2>${esc(i.name || "(名前なし)")}</h2><div class="sub">${esc(i.kind || "BOX")}・${esc(i.category || "ポケモン")} ${pill(i.condition)}</div>
+  ${sold ? "" : `<div class="big">${i.market_price ? money(int(i.market_price)) + "円" : "相場未取得"}</div>
+    ${c ? `<div class="${sign(c.diff)}" style="font-weight:700">${c.diff > 0 ? "▲" : c.diff < 0 ? "▼" : "→"} ${hideMoney ? "" : Math.abs(c.diff).toLocaleString() + "円"}（${c.pct >= 0 ? "+" : ""}${c.pct.toFixed(1)}%）</div>` : ""}
+    ${pts.length > 1 ? lineChart(pts, "ch-item") : ""}`}
   <div class="kv"><div>個数</div><div>${int(i.quantity, 1)}</div><div>購入単価</div><div>${yen(int(i.purchase_price))}</div>
   ${sold ? `<div>販売単価</div><div>${yen(int(i.sold_price))}</div><div>販売先</div><div>${pill(i.sold_platform || "未定")}</div><div>手数料・送料</div><div>${yen(int(i.sold_fee))}・${yen(int(i.sold_shipping))}</div><div>売れた日</div><div>${esc(i.sold_date || "—")}</div><div>確定利益</div><div class="${sign(r)}">${yen(r)}</div>`
    : `<div>相場</div><div>${yen(i.market_price ? int(i.market_price) : null)}</div><div>含み益</div><div class="${sign(un)}">${yen(un)}</div>
@@ -473,10 +586,10 @@ async function act(a, u) {
 function showLogin() { $("#login").classList.remove("hide"); $("#main").classList.add("hide"); $("#nav").classList.add("hide"); $("#fab").classList.add("hide"); }
 function showMain() { $("#login").classList.add("hide"); $("#main").classList.remove("hide"); $("#nav").classList.remove("hide"); render(); }
 async function refresh(quiet) {
-  const b = $("#b-reload"); b.innerHTML = '<span class="spin"></span>';
+  const b = $("#b-reload"), icon = b.innerHTML; b.innerHTML = '<span class="spin"></span>';
   try { await pull(); render(); if (!quiet) toast("最新にしました"); }
   catch (e) { toast(navigator.onLine ? e.message : "インターネットにつながっていません（前回のデータを表示中）"); }
-  b.textContent = "⟳";
+  b.innerHTML = icon;
 }
 async function doLogin(signup) {
   const em = $("#em").value.trim(), pw = $("#pw").value; $("#lerr").className = "err"; $("#lerr").textContent = "";
@@ -490,11 +603,13 @@ async function doLogin(signup) {
   } catch (e) { $("#lerr").textContent = e.message; }
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("button, .item"); if (!t) { if (e.target.id === "sbg") closeSheet(); return; }
+  const t = e.target.closest("button, .item, .grow"); if (!t) { if (e.target.id === "sbg") closeSheet(); return; }
   if (t.id === "b-login") return doLogin(false);
   if (t.id === "b-signup") return doLogin(true);
   if (t.id === "b-reload") return refresh(false);
   if (t.id === "b-out") return logout();
+  if (t.id === "b-eye") { hideMoney = !hideMoney; store("tcg_hide", hideMoney || undefined); return render(); }
+  if (t.dataset.pp) { fPeriod = int(t.dataset.pp); return render(); }
   if (t.id === "fab") return view === "exp" ? expForm(null) : editForm(null);
   if (t.dataset.v) { view = t.dataset.v; window.scrollTo(0, 0); return render(); }
   if (t.dataset.k) { fKind = t.dataset.k; return render(); }
@@ -502,9 +617,16 @@ document.addEventListener("click", e => {
   if (t.dataset.ef) { fExp = int(t.dataset.ef); return render(); }
   if (t.dataset.act) return act(t.dataset.act, t.dataset.u);
   if (t.classList.contains("item") && t.dataset.e) return expForm(t.dataset.e);
+  if (t.dataset.gg) { fGame = t.dataset.gg; fKind = "すべて"; view = "cards"; window.scrollTo(0, 0); return render(); }
   if (t.classList.contains("item")) return detail(t.dataset.u);
 });
 document.addEventListener("input", e => { if (e.target.id === "q") { q = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); } });
+document.addEventListener("change", e => { if (e.target.id === "sort") { fSort = e.target.value; render(); } });
+// グラフを指（マウス）でなぞると、その日の金額を表示
+const onChart = (e, x) => { const el = e.target.closest(".chart"); if (el) chartTouch(el, x); };
+document.addEventListener("touchstart", e => onChart(e, e.touches[0].clientX), {passive: true});
+document.addEventListener("touchmove", e => onChart(e, e.touches[0].clientX), {passive: true});
+document.addEventListener("mousemove", e => onChart(e, e.clientX));
 $("#sbg").addEventListener("click", closeSheet);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && session) refresh(true); });
 $("#em").value = load("tcg_email") || "";
