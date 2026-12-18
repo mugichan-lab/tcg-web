@@ -75,7 +75,10 @@ button,input,select{font:inherit;color:inherit}
 .empty{color:var(--muted);text-align:center;padding:34px 10px}
 .fab{position:fixed;right:18px;bottom:calc(var(--safe-b) + 22px);width:58px;height:58px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px rgba(232,56,61,.4);cursor:pointer;z-index:15}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:20}
-.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet-bg.open{opacity:1;pointer-events:auto;cursor:pointer}
+.shead{position:sticky;top:-10px;margin:-10px -18px 0;padding:10px 18px 4px;background:#fff;z-index:2;touch-action:none;cursor:grab}
+.sx{position:absolute;right:12px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:#f0f1f3;color:#555;font-size:16px;cursor:pointer}
+.sheet.drag{transition:none!important}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;
  padding:10px 18px calc(var(--safe-b) + 22px);transform:translate3d(0,105%,0);transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s linear .34s;will-change:transform;z-index:21;max-width:640px;margin:0 auto}
 .sheet{visibility:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.sheet.open{transform:translate3d(0,0,0);visibility:visible;transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s}.sheet .grab{width:40px;height:5px;border-radius:3px;background:#d5d7dd;margin:4px auto 12px}
@@ -95,6 +98,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 .hide{display:none!important}
 .photo{background:#f3f3f5!important;padding:0!important;overflow:hidden;position:relative}
 .photo .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.photo.full{background:#fff!important}.photo.full .ph{object-fit:cover;transform:scale(1.24)}   /* カードは枠いっぱい（BOXはそのまま） */
 /* マイカ風の追加部品 */
 .eye{border:0;background:none;color:#555;cursor:pointer;padding:6px}.eye svg{width:30px;height:30px}
 .grow.sub{padding:11px 2px 11px 22px}.grow.sub .n{font-size:15px;color:#444}.grow.sub .a{font-size:15px}
@@ -181,7 +185,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 
 <button class="fab hide" id="fab" aria-label="追加する">＋</button>
 <div class="sheet-bg" id="sbg"></div>
-<div class="sheet" id="sheet"><div class="grab"></div><div id="sbody"></div></div>
+<div class="sheet" id="sheet"><div class="shead" id="shead"><div class="grab"></div><button class="sx" id="b-sx" aria-label="閉じる">✕</button></div><div id="sbody"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -288,14 +292,18 @@ async function loadImages() {
     for (const i of items) if (int(i.snkr_id) === c.id && c.image_url) out[i.uid] = c.image_url;
   // 2) シングル：番号で引いて、名前（と弾）が合うもの
   const singles = items.filter(i => !out[i.uid] && (i.kind || "BOX") === "シングル");
-  const numOf = i => (i.category || "ポケモン") === "ポケモン" ? String(i.card_number || "").trim() : String(i.card_code || "").trim().toUpperCase();
+  // 書き方のゆれをそろえる：OP-16-119 → OP16-119、SM12α → sm12a
+  const numOf = i => (i.category || "ポケモン") === "ポケモン" ? String(i.card_number || "").normalize("NFKC").trim()
+    : String(i.card_code || "").normalize("NFKC").trim().toUpperCase().replace(/^([A-Z]+)-(\d)/, "$1$2");
+  const setN = s => kat(s).replace(/α/g, "a");
   const nums = [...new Set(singles.map(numOf).filter(n => n.length >= 3))];
   const cands = [];
   for (const part of chunk(nums, 40)) cands.push(...await q(`select=id,genre,name,set_code,number,image_url&kind=eq.${encodeURIComponent("シングル")}&number=in.(${part.map(n => '"' + encodeURIComponent(n) + '"').join(",")})&order=group_id.desc&limit=2000`));
   for (const i of singles) {
-    const n = numOf(i), nm = kat(i.name), sc = kat(i.card_code);
-    const hit = cands.find(c => c.image_url && c.number.toUpperCase() === n.toUpperCase() && kat(c.name) === nm
-      && ((i.category || "ポケモン") !== "ポケモン" || !sc || kat(c.set_code) === sc));
+    const n = numOf(i).toUpperCase(), nm = kat(i.name), sc = setN(i.card_code);
+    const same = cands.filter(c => c.image_url && c.number.toUpperCase() === n && kat(c.name) === nm);
+    // 弾まで合うものを優先。弾の書き方が独自（例：PN136103）で合わなければ、名前と番号だけで決める
+    const hit = same.find(c => (i.category || "ポケモン") !== "ポケモン" || !sc || setN(c.set_code) === sc) || same[0];
     if (hit) out[i.uid] = hit.image_url;
   }
   // 3) BOX：弾の名前が商品名に入っているもの
@@ -440,7 +448,7 @@ function chartTouch(el, clientX) {   // グラフを指でなぞると、その�
   tip.textContent = `${pts[i][0].replace(/-/g, "/")}　${money(pts[i][1])}円`;
 }
 function thumb(i) {   // カードの写真（無ければジャンルの色の札）
-  if (IMG[i.uid]) return `<div class="thumb photo">${imgTag(i, "ph")}</div>`;
+  if (IMG[i.uid]) return `<div class="thumb photo${(i.kind || "BOX") === "シングル" ? " full" : ""}">${imgTag(i, "ph")}</div>`;
   const c = GCOL[i.category || "ポケモン"] || "#6b7280", t = (i.kind || "BOX") === "BOX" ? "BOX" : (i.card_code || (i.name || "").slice(0, 4));
   return `<div class="thumb" style="background:linear-gradient(160deg,${c},${c}bb)">${esc(t)}</div>`;
 }
@@ -506,7 +514,7 @@ let gridView = load("tcg_grid") !== false;
 function art(i, cls = "art") {   // カード画像の代わり：ジャンルの色の札（名前と型番）
   const c = GCOL[i.category || "ポケモン"] || "#6b7280", box = (i.kind || "BOX") === "BOX";
   const code = [i.card_code, i.card_number].filter(Boolean).join(" ");
-  if (IMG[i.uid]) return `<div class="${cls} photo" data-u="${i.uid}">${imgTag(i, "ph")}</div>`;
+  if (IMG[i.uid]) return `<div class="${cls} photo${box ? "" : " full"}" data-u="${i.uid}">${imgTag(i, "ph")}</div>`;
   return `<div class="${cls}" data-u="${i.uid}" style="background:linear-gradient(160deg,${c},${c}99 70%,${c}cc)">
     <div class="g">${esc(i.category || "ポケモン")}${box ? "・BOX" : ""}</div><div class="t">${esc(i.name || "")}</div><div class="k">${esc(box ? (i.condition || "") : code)}</div></div>`;
 }
@@ -889,6 +897,35 @@ document.addEventListener("touchstart", e => onChart(e, e.touches[0].clientX), {
 document.addEventListener("touchmove", e => onChart(e, e.touches[0].clientX), {passive: true});
 document.addEventListener("mousemove", e => onChart(e, e.clientX));
 $("#sbg").addEventListener("click", closeSheet);
+$("#sbg").addEventListener("touchend", e => { e.preventDefault(); closeSheet(); });   // iPhoneは暗い部分の「クリック」が来ないことがある
+$("#b-sx").addEventListener("click", e => { e.stopPropagation(); closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet").classList.contains("open")) closeSheet(); });
+// 下に引っぱって閉じる（上のつまみ部分、または一番上までスクロールしているときの中身）
+{
+  const sh = $("#sheet"); let y0 = 0, dy = 0, t0 = 0, on = false;
+  sh.addEventListener("touchstart", e => {
+    const fromHead = e.target.closest("#shead") && !e.target.closest("#b-sx");
+    if (!(fromHead || sh.scrollTop <= 0) || e.target.closest("input, select, textarea, .chart, .pick")) { on = false; return; }
+    on = true; y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
+  }, {passive: true});
+  sh.addEventListener("touchmove", e => {
+    if (!on) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy <= 0 || (sh.scrollTop > 0 && !e.target.closest("#shead"))) { if (dy < 0) { on = false; sh.classList.remove("drag"); sh.style.transform = ""; } return; }
+    if (e.cancelable) e.preventDefault();   // 引っぱっている間は中身をスクロールしない
+    sh.classList.add("drag"); sh.style.transform = `translate3d(0,${dy}px,0)`;
+    $("#sbg").style.opacity = String(Math.max(0, 1 - dy / 500));
+  }, {passive: false});
+  sh.addEventListener("touchend", () => {
+    if (!on) return; on = false;
+    const fast = dy / Math.max(1, Date.now() - t0) > .5;
+    sh.classList.remove("drag"); $("#sbg").style.opacity = "";
+    if (dy > 110 || (fast && dy > 40)) {   // 引っぱった所から、そのまま下へ消える
+      sh.style.transform = "translate3d(0,105%,0)"; $("#sbg").classList.remove("open");
+      setTimeout(() => { sh.classList.remove("open"); sh.style.transform = ""; }, 340);
+    } else sh.style.transform = "";
+  });
+}
 document.addEventListener("visibilitychange", () => { if (!document.hidden && session) refresh(true); });
 $("#em").value = load("tcg_email") || "";
 const cache = load("tcg_cache"); if (cache && cache.items) S = cache;
