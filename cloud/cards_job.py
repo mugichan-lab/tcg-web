@@ -109,11 +109,14 @@ def parse(apparel_id, product_number, full, group_id):
 
 # ---------------- スニダンを読む ----------------
 _JS = r"""
-async ([ids, perPage]) => {
+async ([ids, perPage, conc]) => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // ポケカ・ワンピースのまとめかどうか（最初のページで判断し、違えば中身は読まない）
+  const ours = a => /^pkmn-tcg|^OPC-|^(OP|EB|ST|PRB|P)\d*-\d+/i.test(a.productNumber || "") ||
+                    /^(ワンピースカードゲーム|ポケモンカードゲーム)/.test(a.localizedName || "");
   const out = [];
-  for (const g of ids) {
-    let page = 1, total = null, got = 0, status = 0;
+  const one = async g => {
+    let page = 1, got = 0, status = 0;
     while (true) {
       let x;
       try { x = await fetch(`/v1/apparel-groups/${g}?page=${page}&perPage=${perPage}`); }
@@ -121,15 +124,19 @@ async ([ids, perPage]) => {
       status = x.status;
       if (status !== 200) break;
       const j = await x.json();
-      total = j.apparelsCount || 0;
-      for (const a of (j.apparels || [])) out.push([g, a.id, a.productNumber || "", a.localizedName || a.name || ""]);
-      got += (j.apparels || []).length;
-      await sleep(120);
-      if (!(j.apparels || []).length || got >= total) break;
+      const list = j.apparels || [];
+      if (page === 1 && !list.some(ours)) break;
+      for (const a of list) out.push([g, a.id, a.productNumber || "", a.localizedName || a.name || ""]);
+      got += list.length;
+      await sleep(100);
+      if (!list.length || got >= (j.apparelsCount || 0)) break;
       page++;
     }
     out.push([g, status === 200 ? "ok" : String(status)]);
-    await sleep(80);
+  };
+  for (let i = 0; i < ids.length; i += conc) {
+    await Promise.all(ids.slice(i, i + conc).map(one));
+    await sleep(150);
   }
   return out;
 }
@@ -167,7 +174,7 @@ def main():
                 break
             ids = list(range(g, min(g + CHUNK, end_limit + 1)))
             try:
-                res = page.evaluate(_JS, [ids, 100])
+                res = page.evaluate(_JS, [ids, 100, 4])
             except Exception as e:  # ページが落ちたら開き直して続ける
                 print(f"  読み直し（{type(e).__name__}）")
                 page = b.new_page(locale="ja-JP")
