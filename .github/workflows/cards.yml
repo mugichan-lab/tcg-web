@@ -1,0 +1,31 @@
+name: カード一覧
+on:
+  schedule:
+    - cron: "41 18 * * 0"   # 週1回（日本時間の月曜 3:41）
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "全部読み直す（1 にする）"
+        required: false
+        default: "0"
+  push:
+    branches: [main]
+    paths: [cloud/cards_job.py, .github/workflows/cards.yml]
+permissions:
+  contents: read
+  id-token: write   # GitHubの署名つき身分証（Supabaseの窓口で本人確認に使う）
+concurrency:
+  group: cards
+  cancel-in-progress: false
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python cloud/cards_job.py
+        env:
+          FULL: ${{ github.event.inputs.full }}

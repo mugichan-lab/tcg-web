@@ -1,0 +1,202 @@
+"""
+カード一覧（tcg_cards）を作るクラウドの自動ジョブ（GitHub Actions から週1回動く）。
+
+スニダンの「弾ごとのまとめ」（BOXと、その弾に入っている全カード）を順番に読んで、
+ポケカとワンピースのカード名・弾・番号・レアリティ・スニダンの商品番号を一覧にする。
+アプリはこの一覧を使って「カード名を打つ → 候補から選ぶ」登録と、番号の打ち間違いのチェックをする。
+
+  - 1回目（一覧が空のとき）は全部読む（30分ほど）
+  - 2回目からは、新しく増えたまとめの分（＋最近の分）だけ読む
+  - 環境変数 FULL=1 で全部読み直す
+
+このページの記録（ログ）は誰でも見られるので、件数だけを出す。画像は保存しない（文字だけ）。
+"""
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.request
+
+SUPABASE_URL = "https://oywznddjjehwzfckljsy.supabase.co"
+SNKR = "https://snkrdunk.com"
+FIRST_GROUP = 1
+MIN_LAST_GROUP = 4600       # 少なくともここまでは見る（まとめの番号はとびとびなので）
+STOP_AFTER_MISSING = 200    # 見つかった一番大きい番号のあと、これだけ続けて無ければ終わり
+RECENT_GROUPS = 400         # 2回目からは、前回の最大の番号のこれだけ手前から読み直す（追加カード用）
+CHUNK = 40                  # 1回にブラウザで読むまとめの数
+
+
+def http(method, url, body=None, headers=None, timeout=120):
+    data = None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json",
+                                                                        **(headers or {})})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read()
+        return json.loads(raw) if raw else None
+
+
+def github_token():
+    url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=tcg-market"
+    res = http("GET", url, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+    return res["value"]
+
+
+def api(op, body=None):
+    return http("POST" if body is not None else "GET", f"{SUPABASE_URL}/functions/v1/market-job?op={op}", body,
+                headers={"Authorization": "Bearer " + github_token()})
+
+
+# ---------------- 名前の読み取り ----------------
+_FOREIGN = re.compile(r"英語版|中国語|簡体字|繁体字|韓国語|韓国版|中国版|海外版|英語|English", re.I)
+_SINGLE = re.compile(r"^(?P<head>.*?)\s*\[(?P<br>[^\]]+)\]\s*(?:【[^】]*】)?\s*[\(（](?P<set>.*)[\)）]\s*$")
+_OP_CODE = re.compile(r"^(?:OP|EB|ST|PRB|P)\d*-\d+", re.I)
+
+
+def genre_of(product_number, name):
+    pn = product_number or ""
+    if pn.startswith("pkmn-tcg"):
+        return "ポケモン"
+    if pn.startswith("OPC-") or _OP_CODE.match(pn) or name.startswith("ワンピースカードゲーム"):
+        return "ワンピース"
+    return None
+
+
+def to_kata(s):
+    return "".join(chr(ord(c) + 0x60) if "ぁ" <= c <= "ゖ" else c for c in s)
+
+
+def search_text(s):
+    s = to_kata(unicodedata.normalize("NFKC", s)).lower()
+    return re.sub(r"[\s・\-‐_/()（）\[\]【】「」『』:：]", "", s)
+
+
+def parse(apparel_id, product_number, full, group_id):
+    """スニダンの表示名 → 一覧の1行（使わないものは None）"""
+    full = (full or "").strip()
+    g = genre_of(product_number, full)
+    if not g or not full or _FOREIGN.search(full):
+        return None
+    m = _SINGLE.match(full)
+    row = {"id": int(apparel_id), "genre": g, "full_name": full, "group_id": int(group_id)}
+    if m:
+        head = m.group("head").strip()
+        parts = head.split(None, 1)
+        name = parts[0]
+        rarity = parts[1].strip() if len(parts) > 1 else ""
+        rarity = re.sub(r"\s*:\s*", ": ", rarity).strip()
+        br = m.group("br").strip()
+        if g == "ポケモン":
+            bp = br.split()
+            set_code, number = (bp[0], bp[-1]) if len(bp) >= 2 else ("", br)
+        else:
+            number = br
+            set_code = number.split("-")[0] if "-" in number else ""
+        st = m.group("set")
+        sm = re.search(r"[「『]([^」』]+)[」』]", st)
+        set_name = sm.group(1) if sm else re.sub(r"^(ブースターパック|拡張パック|強化拡張パック)\s*", "", st).strip()
+        row.update(kind="シングル", name=name, rarity=rarity, set_code=set_code, number=number, set_name=set_name)
+        row["search"] = search_text(" ".join([name, rarity, set_code, number, set_name]))
+        return row
+    if re.search(r"ボックス|BOX|Box", full) and not re.search(r"パック$|カートン|ケース", full):
+        sm = re.search(r"[「『]([^」』]+)[」』]", full)
+        row.update(kind="BOX", name=full, rarity="", set_code="", number="", set_name=sm.group(1) if sm else "")
+        row["search"] = search_text(full)
+        return row
+    return None
+
+
+# ---------------- スニダンを読む ----------------
+_JS = r"""
+async ([ids, perPage]) => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const out = [];
+  for (const g of ids) {
+    let page = 1, total = null, got = 0, status = 0;
+    while (true) {
+      let x;
+      try { x = await fetch(`/v1/apparel-groups/${g}?page=${page}&perPage=${perPage}`); }
+      catch (e) { status = -1; break; }
+      status = x.status;
+      if (status !== 200) break;
+      const j = await x.json();
+      total = j.apparelsCount || 0;
+      for (const a of (j.apparels || [])) out.push([g, a.id, a.productNumber || "", a.localizedName || a.name || ""]);
+      got += (j.apparels || []).length;
+      await sleep(120);
+      if (!(j.apparels || []).length || got >= total) break;
+      page++;
+    }
+    out.push([g, status === 200 ? "ok" : String(status)]);
+    await sleep(80);
+  }
+  return out;
+}
+"""
+
+
+def main():
+    from playwright.sync_api import sync_playwright
+    t0 = time.time()
+    meta = api("cards_meta")
+    full = os.environ.get("FULL") == "1" or not meta.get("count")
+    start = FIRST_GROUP if full else max(FIRST_GROUP, int(meta.get("max_group") or 0) - RECENT_GROUPS)
+    last_found = int(meta.get("max_group") or 0)
+    print(f"一覧の今の件数: {meta.get('count')}  読み始め: {start}  ({'全部' if full else '差分'})")
+    rows, seen, n_groups, sent = {}, set(), 0, 0
+
+    def flush(force=False):
+        nonlocal rows, sent
+        if rows and (force or len(rows) >= 3000):
+            batch = list(rows.values())
+            for i in range(0, len(batch), 1500):
+                res = api("cards_put", {"rows": batch[i:i + 1500]})
+                sent += res.get("saved", 0)
+            rows = {}
+
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        page = b.new_page(locale="ja-JP")
+        page.goto(SNKR + "/", wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(2000)
+        g = start
+        while True:
+            end_limit = max(MIN_LAST_GROUP, last_found + STOP_AFTER_MISSING)
+            if g > end_limit:
+                break
+            ids = list(range(g, min(g + CHUNK, end_limit + 1)))
+            try:
+                res = page.evaluate(_JS, [ids, 100])
+            except Exception as e:  # ページが落ちたら開き直して続ける
+                print(f"  読み直し（{type(e).__name__}）")
+                page = b.new_page(locale="ja-JP")
+                page.goto(SNKR + "/", wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_timeout(2000)
+                continue
+            for r in res:
+                if len(r) == 2:
+                    if r[1] == "ok":
+                        n_groups += 1
+                        last_found = max(last_found, r[0])
+                    continue
+                gid, aid, pn, name = r
+                if aid in seen:
+                    continue
+                row = parse(aid, pn, name, gid)
+                if row:
+                    seen.add(aid)
+                    rows[aid] = row
+            flush()
+            g = ids[-1] + 1
+            if (g - start) % 400 < CHUNK:
+                print(f"  …{g} まで（まとめ {n_groups}件・カード {len(seen)}件・{int(time.time() - t0)}秒）")
+        b.close()
+    flush(force=True)
+    print(f"完了: まとめ {n_groups}件を読み、カード {len(seen)}件を一覧に入れました（{int(time.time() - t0)}秒）")
+    if not sent and full:
+        sys.exit("1件も入りませんでした")
+
+
+if __name__ == "__main__":
+    main()
