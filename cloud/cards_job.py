@@ -9,7 +9,7 @@
   - 2回目からは、新しく増えたまとめの分（＋最近の分）だけ読む
   - 環境変数 FULL=1 で全部読み直す
 
-このページの記録（ログ）は誰でも見られるので、件数だけを出す。画像は保存しない（文字だけ）。
+このページの記録（ログ）は誰でも見られるので、件数だけを出す。画像は保存しない（写真はスニダンの写真の場所＝URLだけを入れる。写真そのものは保存しない）。
 """
 import json
 import os
@@ -72,14 +72,15 @@ def search_text(s):
     return re.sub(r"[\s・\-‐_/()（）\[\]【】「」『』:：]", "", s)
 
 
-def parse(apparel_id, product_number, full, group_id):
+def parse(apparel_id, product_number, full, group_id, image_url=""):
     """スニダンの表示名 → 一覧の1行（使わないものは None）"""
     full = (full or "").strip()
     g = genre_of(product_number, full)
     if not g or not full or _FOREIGN.search(full):
         return None
     m = _SINGLE.match(full)
-    row = {"id": int(apparel_id), "genre": g, "full_name": full, "group_id": int(group_id)}
+    img = image_url if str(image_url).startswith("https://cdn.snkrdunk.com/") else ""
+    row = {"id": int(apparel_id), "genre": g, "full_name": full, "group_id": int(group_id), "image_url": img}
     if m:
         head = m.group("head").strip()
         parts = head.split(None, 1)
@@ -126,7 +127,7 @@ async ([ids, perPage, conc]) => {
       const j = await x.json();
       const list = j.apparels || [];
       if (page === 1 && !list.some(ours)) break;
-      for (const a of list) out.push([g, a.id, a.productNumber || "", a.localizedName || a.name || ""]);
+      for (const a of list) out.push([g, a.id, a.productNumber || "", a.localizedName || a.name || "", (a.primaryMedia && a.primaryMedia.imageUrl) || ""]);
       got += list.length;
       await sleep(100);
       if (!list.length || got >= (j.apparelsCount || 0)) break;
@@ -182,15 +183,15 @@ def main():
                 page.wait_for_timeout(2000)
                 continue
             for r in res:
-                if len(r) == 2:
+                if len(r) == 2:  # [まとめ番号, "ok" または状態]
                     if r[1] == "ok":
                         n_groups += 1
                         last_found = max(last_found, r[0])
                     continue
-                gid, aid, pn, name = r
+                gid, aid, pn, name, img = r
                 if aid in seen:
                     continue
-                row = parse(aid, pn, name, gid)
+                row = parse(aid, pn, name, gid, img)
                 if row:
                     seen.add(aid)
                     rows[aid] = row
