@@ -87,6 +87,50 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 .login{max-width:420px;margin:8vh auto 0;padding:0 18px}.login h1{font-size:26px;margin:10px 0 6px}
 .err{color:var(--red);font-size:14px;min-height:1.4em;margin-top:8px}.ok{color:var(--green)}
 .hide{display:none!important}
+/* マイカ風の追加部品 */
+.eye{border:0;background:none;color:#555;cursor:pointer;padding:6px}.eye svg{width:30px;height:30px}
+.grow.sub{padding:11px 2px 11px 22px}.grow.sub .n{font-size:15px;color:#444}.grow.sub .a{font-size:15px}
+.grow .n .car{display:inline-block;transition:transform .2s;margin-left:6px;color:#555}.grow.open .n .car{transform:rotate(180deg)}
+.gchip{flex:none;padding:7px 22px;border-radius:999px;border:0;background:#e9eaee;color:#444;font-size:15px;font-weight:700;cursor:pointer}
+.gchip.on{background:#4a4a4a;color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.seg button{height:40px;border-radius:10px;border:0;background:#e9eaee;color:#444;font-size:15px;font-weight:700;cursor:pointer}
+.seg button.on{background:#4a4a4a;color:#fff}
+.sbox{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.sbox .s{flex:1;display:flex;align-items:center;gap:8px;height:46px;border:1.5px solid #333;border-radius:999px;padding:0 14px}
+.sbox .s input{flex:1;border:0;outline:0;font-size:16px;background:none;min-width:0}
+.rbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#4a4a4a;color:#fff;display:grid;place-items:center;cursor:pointer;font-size:18px}
+.rbtn svg{width:22px;height:22px}
+.gridc{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#efeff1;margin:0 -16px;padding:12px}
+.cc{background:#fff;border-radius:14px;padding:10px 10px 12px;display:flex;flex-direction:column;position:relative}
+.cc .art{aspect-ratio:63/88;border-radius:8px;display:flex;flex-direction:column;justify-content:space-between;padding:8px;color:#fff;cursor:pointer;
+ box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.cc .art .g{font-size:11px;font-weight:700;opacity:.9}.cc .art .t{font-size:17px;font-weight:900;line-height:1.25;text-shadow:0 1px 2px rgba(0,0,0,.25);word-break:break-all}
+.cc .art .k{font-size:12px;font-weight:700;opacity:.95}
+.cc .badge{position:absolute;top:2px;left:4px;background:#d98a2b;color:#fff;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:4px 10px 10px 0;transform:rotate(-3deg)}
+.cc .nm{font-size:16px;margin-top:8px;font-weight:600;line-height:1.3;cursor:pointer}
+.cc .mt{color:var(--sub);font-size:13.5px;line-height:1.45}
+.cc .pr{font-size:19px;font-weight:800;color:#555;margin:4px 0 2px}
+.cc .ud{font-size:12.5px}
+.qty{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-top:auto;padding-top:8px}
+.qty button{height:34px;border:0;border-radius:999px;background:var(--red);color:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 4px rgba(232,56,61,.3)}
+.qty span{font-size:17px;min-width:2.6em;text-align:center}
+.cc .more{margin-top:8px;height:36px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:0 2px 4px rgba(232,56,61,.3)}
+.hlist{background:#f1f1f3;margin:0 -16px;padding:10px 10px 20px;display:flex;flex-direction:column;gap:10px}
+.hc{background:#fff;border-radius:14px;padding:12px;display:grid;grid-template-columns:92px 1fr auto;gap:12px;align-items:start}
+.hc .art{aspect-ratio:63/88;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:6px;color:#fff;font-weight:900;font-size:12.5px;line-height:1.2;word-break:break-all}
+.hc .tag{display:inline-block;padding:2px 16px;border-radius:999px;color:#fff;font-size:14px;font-weight:700}
+.hc .tag.buy{background:#3c7b5b}.hc .tag.sell{background:var(--red)}
+.hc .nm{font-size:17px;font-weight:700;margin:6px 0 4px;line-height:1.3}
+.hc .mt{color:var(--sub);font-size:13.5px;line-height:1.55}
+.hc .am{font-size:15px;font-weight:700;margin-top:4px}
+.hc .art .g,.hc .art .k{font-size:10px;font-weight:700;opacity:.95}.hc .art .t{font-size:13px}
+.hc .bs{display:flex;flex-direction:column;gap:8px;align-self:center}
+.hc .bs button{min-width:64px;height:38px;border-radius:10px;border:0;background:#ececee;color:#444;font-size:14.5px;cursor:pointer}
+.hc .bs button.r{background:var(--red);color:#fff}
+.pick{border:1px solid var(--line);border-radius:12px;max-height:240px;overflow-y:auto;margin-top:6px}
+.pick div{padding:10px 12px;border-bottom:1px solid var(--line);font-size:14.5px;cursor:pointer}.pick div:last-child{border-bottom:0}
+.pick .x{color:var(--sub);font-size:12.5px}
 .spin{display:inline-block;width:18px;height:18px;border:2px solid #ccc;border-top-color:var(--red);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}.spin{animation:none}}
@@ -111,7 +155,6 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
     <div class="top">
       <div class="bar1">
         <div class="logo"><i>🃏</i>トレカ収支</div>
-        <button class="iconbtn" id="b-eye" aria-label="金額を隠す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <button class="iconbtn" id="b-reload" aria-label="最新にする"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
         <button class="iconbtn" data-v="more" aria-label="アカウント"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="11" r="2.5"/><path d="M4.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3M14 9h5M14 13h4"/></svg></button>
       </div>
@@ -353,39 +396,46 @@ function thumb(i) {   // カード画像の代わり：ジャンルの色の札
 function render() {
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
   $("#fab").classList.toggle("hide", view !== "cards" && view !== "exp");
-  $("#b-eye").style.opacity = hideMoney ? .45 : 1;
   $("#view").innerHTML = ({port: vPort, cards: vCards, hist: vHist, exp: vExp, more: vMore})[view]();
 }
+const EYE = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5C5 5 1 12 1 12s4 7 11 7 11-7 11-7-4-7-11-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>`;
+const EYE_OFF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c7 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6C3.6 8.3 2 12 2 12s3 6 10 6a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
+let openG = load("tcg_openg") || {};
 function vPort() {
   const hold = S.items.filter(i => i.status === "保有中");
-  const value = hold.reduce((s, i) => s + int(i.market_price) * int(i.quantity, 1), 0);
-  const count = hold.reduce((s, i) => s + int(i.quantity, 1), 0);
+  const val = i => int(i.market_price) * int(i.quantity, 1), qty = i => int(i.quantity, 1);
+  const value = hold.reduce((s, i) => s + val(i), 0), count = hold.reduce((s, i) => s + qty(i), 0);
+  const kai = hold.reduce((s, i) => s + int(i.price_kaitori) * qty(i), 0);
   const un = hold.reduce((s, i) => s + (unreal(i) || 0), 0);
   const genres = {};
-  for (const i of hold) { const g = i.category || "ポケモン"; (genres[g] ||= {v: 0, n: 0}); genres[g].v += int(i.market_price) * int(i.quantity, 1); genres[g].n += int(i.quantity, 1); }
+  for (const i of hold) { const g = i.category || "ポケモン", k = (i.kind || "BOX") === "シングル" ? "カード" : "BOX";
+    const x = (genres[g] ||= {v: 0, n: 0, sub: {}}); x.v += val(i); x.n += qty(i);
+    (x.sub[k] ||= {v: 0, n: 0}); x.sub[k].v += val(i); x.sub[k].n += qty(i); }
   const gl = Object.entries(genres).sort((a, b) => b[1].v - a[1].v);
   const hist = assetHistory(PERIODS[fPeriod][1]);
   const ch = changes(), movers = hold.filter(i => ch[i.uid] && ch[i.uid].diff).map(i => ({i, c: ch[i.uid]}))
-    .sort((a, b) => Math.abs(b.c.diff * int(b.i.quantity, 1)) - Math.abs(a.c.diff * int(a.i.quantity, 1))).slice(0, 5);
+    .sort((a, b) => Math.abs(b.c.diff * qty(b.i)) - Math.abs(a.c.diff * qty(a.i))).slice(0, 5);
   const missing = hold.filter(i => !i.market_price).length;
   return `<div class="pad">
     <div class="lbl">総資産</div>
-    <div class="total"><div class="v">${money(value)}<small>円</small></div></div>
+    <div class="total"><div class="v">${money(value)}<small>円</small></div><button class="eye" id="b-eye" aria-label="金額を隠す">${hideMoney ? EYE_OFF : EYE}</button></div>
     <div class="stats">
       <div class="stat"><div class="t">登録枚数</div><div class="v">${count.toLocaleString()}枚</div></div>
       <div class="stat"><div class="t">ジャンル数</div><div class="v">${gl.length}ジャンル</div></div>
-      <div class="stat"><div class="t">含み益</div><div class="v ${sign(un)}">${signed(un)}円</div></div>
+      ${kai ? `<div class="stat"><div class="t">買取レート</div><div class="v">${money(kai)}円</div></div>`
+            : `<div class="stat"><div class="t">含み益</div><div class="v ${sign(un)}">${signed(un)}円</div></div>`}
     </div>
     ${lineChart(hist.map(h => ({d: h.d, v: h.v})), "ch-port")}
     <div class="periods">${PERIODS.map(([n], k) => `<button class="${fPeriod === k ? "on" : ""}" data-pp="${k}">${n}</button>`).join("")}</div>
     <div class="rows">
       <div class="grow" data-gg="すべて"><div class="n">総資産</div><div class="a">${money(value)}円</div><div class="c">${count}枚</div><button class="dbtn" data-gg="すべて">詳細</button></div>
-      ${gl.map(([g, x]) => `<div class="grow" data-gg="${esc(g)}"><div class="n">${esc(g)}すべて ›</div><div class="a">${money(x.v)}円</div><div class="c">${x.n}枚</div><button class="dbtn" data-gg="${esc(g)}">詳細</button></div>`).join("")}
+      ${gl.map(([g, x]) => `<div class="grow ${openG[g] ? "open" : ""}" data-og="${esc(g)}"><div class="n">${esc(g)}すべて<span class="car">⌄</span></div><div class="a">${money(x.v)}円</div><div class="c">${x.n}枚</div><button class="dbtn" data-gg="${esc(g)}">詳細</button></div>
+        ${openG[g] ? Object.entries(x.sub).map(([k, s]) => `<div class="grow sub" data-gg="${esc(g)}" data-gk="${k}"><div class="n">${k}</div><div class="a">${money(s.v)}円</div><div class="c">${s.n}枚</div><button class="dbtn" data-gg="${esc(g)}" data-gk="${k}">詳細</button></div>`).join("") : ""}`).join("")}
     </div>
     ${missing ? `<div class="note">相場がまだ分からない在庫が${missing}件あります（総資産には入っていません）</div>` : ""}
     <div class="sec">値動きが大きいカード<span>${{1:"前日",7:"1週間前",30:"1か月前"}[int(S.set.change_days,7)] || ""}と比べて</span></div>
     ${movers.length ? `<div class="list">${movers.map(({i, c}) => `<div class="item" data-u="${i.uid}">${thumb(i)}<div class="n">${esc(i.name)}</div>
-       <div class="p">${money(int(i.market_price))}円</div><div class="m">${pill(i.condition)}<span>×${int(i.quantity,1)}</span></div>
+       <div class="p">${money(int(i.market_price))}円</div><div class="m">${pill(i.condition)}<span>×${qty(i)}</span></div>
        <div class="d ${sign(c.diff)}">${c.diff > 0 ? "▲" : "▼"} ${hideMoney ? "" : Math.abs(c.diff).toLocaleString() + "円"}（${c.pct >= 0 ? "+" : ""}${c.pct.toFixed(1)}%）</div></div>`).join("")}</div>`
       : `<div class="empty">大きく動いたカードはありません</div>`}
     <p class="note">相場はクラウドが2時間ごとに自動で新しくして、ここに届きます。</p></div>`;
@@ -396,43 +446,86 @@ function filterChips() {
   <div class="chips" style="margin-top:6px">${gs.map(g => `<button class="chip ${fGame === g ? "on" : ""}" data-g="${g}">${g}</button>`).join("")}</div>`;
 }
 function pick(status) {
-  const qq = q.trim().toLowerCase();
-  return S.items.filter(i => i.status === status && (fKind === "すべて" || (i.kind || "BOX") === fKind) && (fGame === "すべて" || (i.category || "ポケモン") === fGame)
+  const qq = q.trim().toLowerCase(), k = view === "cards" && fKind === "すべて" ? "シングル" : fKind;
+  return S.items.filter(i => i.status === status && (k === "すべて" || (i.kind || "BOX") === k) && (fGame === "すべて" || (i.category || "ポケモン") === fGame)
     && (!qq || [i.name, i.card_code, i.card_number, i.memo].some(x => String(x || "").toLowerCase().includes(qq))));
 }
+let gridView = load("tcg_grid") !== false;
+function art(i, cls = "art") {   // カード画像の代わり：ジャンルの色の札（名前と型番）
+  const c = GCOL[i.category || "ポケモン"] || "#6b7280", box = (i.kind || "BOX") === "BOX";
+  const code = [i.card_code, i.card_number].filter(Boolean).join(" ");
+  return `<div class="${cls}" data-u="${i.uid}" style="background:linear-gradient(160deg,${c},${c}99 70%,${c}cc)">
+    <div class="g">${esc(i.category || "ポケモン")}${box ? "・BOX" : ""}</div><div class="t">${esc(i.name || "")}</div><div class="k">${esc(box ? (i.condition || "") : code)}</div></div>`;
+}
 function vCards() {
-  const ch = changes(), list = pick("保有中");
+  const ch = changes();
+  const kindOf = i => (i.kind || "BOX") === "シングル" ? "シングル" : "BOX";
+  const base = S.items.filter(i => i.status === "保有中" && (fGame === "すべて" || (i.category || "ポケモン") === fGame));
+  const nCard = base.filter(i => kindOf(i) === "シングル").reduce((s, i) => s + int(i.quantity, 1), 0);
+  const nBox = base.filter(i => kindOf(i) === "BOX").reduce((s, i) => s + int(i.quantity, 1), 0);
+  const list = pick("保有中");
   const val = i => int(i.market_price) * int(i.quantity, 1), chg = i => ch[i.uid] ? ch[i.uid].pct : 0;
   list.sort({value: (a, b) => val(b) - val(a), up: (a, b) => chg(b) - chg(a), down: (a, b) => chg(a) - chg(b),
              name: (a, b) => String(a.name).localeCompare(String(b.name), "ja")}[fSort] || (() => 0));
-  const total = list.reduce((s, i) => s + val(i), 0);
-  return `<div class="pad">${filterChips()}
-    <div class="tools"><input class="search" id="q" placeholder="🔍 名前・型番で探す" value="${esc(q)}">
-    <select class="sort" id="sort">${[["value","評価額順"],["up","値上がり順"],["down","値下がり順"],["name","名前順"]].map(([k, n]) => `<option value="${k}" ${fSort === k ? "selected" : ""}>${n}</option>`).join("")}</select></div>
-    <div class="sumcard"><span class="lbl">${list.length}件・${list.reduce((s, i) => s + int(i.quantity, 1), 0)}枚</span><span class="v">${money(total)}円</span></div>
-    ${list.length ? `<div class="list">${list.map(i => { const c = ch[i.uid], u = unreal(i);
+  const used = [...new Set(S.items.filter(i => i.status === "保有中").map(i => i.category || "ポケモン"))];
+  const SORTS = [["value", "評価額順"], ["up", "値上がり順"], ["down", "値下がり順"], ["name", "名前順"]];
+  const sortName = (SORTS.find(s => s[0] === fSort) || SORTS[0])[1];
+  const body = !list.length ? `<div class="empty">在庫がありません。右下の＋から追加できます。</div>`
+    : gridView ? `<div class="gridc">${list.map(i => { const c = ch[i.uid];
+        return `<div class="cc">${art(i)}
+        <div class="nm" data-u="${i.uid}">${esc(i.name || "(名前なし)")}</div>
+        <div class="mt">${[i.rarity, (i.kind || "BOX") === "シングル" ? [i.card_code, i.card_number].filter(Boolean).join(" ") : "", ].filter(Boolean).map(esc).join("<br>")}</div>
+        <div class="mt">${pill(i.condition)}</div>
+        <div class="pr">${i.market_price ? "¥" + money(int(i.market_price)) : "相場未取得"}</div>
+        ${c && c.diff ? `<div class="ud ${sign(c.diff)}">${c.diff > 0 ? "▲" : "▼"} ${Math.abs(c.pct).toFixed(1)}%</div>` : ""}
+        <div class="qty"><button data-qd="${i.uid}" aria-label="1つ減らす">−</button><span>${int(i.quantity, 1)}${(i.kind || "BOX") === "BOX" ? "個" : "枚"}</span><button data-qu="${i.uid}" aria-label="1つ増やす">＋</button></div>
+        <button class="more" data-u2="${i.uid}">詳細 ▶</button></div>`; }).join("")}</div>`
+    : `<div class="list">${list.map(i => { const c = ch[i.uid], u = unreal(i);
       return `<div class="item" data-u="${i.uid}">${thumb(i)}<div class="n">${esc(i.name || "(名前なし)")}</div>
       <div class="p">${i.market_price ? money(int(i.market_price)) + "円" : "—"}</div>
       <div class="m">${pill(i.condition)}<span>×${int(i.quantity, 1)}</span>${i.card_code ? `<span>${esc(i.card_code)} ${esc(i.card_number || "")}</span>` : ""}</div>
-      <div class="d">${c && c.diff ? `<span class="${sign(c.diff)}">${c.diff > 0 ? "▲" : "▼"}${Math.abs(c.pct).toFixed(1)}%</span> ` : ""}<span class="${sign(u)}">${u == null ? "相場未取得" : "含み益 " + signed(u)}</span></div></div>`; }).join("")}</div>`
-      : `<div class="empty">在庫がありません。右下の＋から追加できます。</div>`}</div>`;
+      <div class="d">${c && c.diff ? `<span class="${sign(c.diff)}">${c.diff > 0 ? "▲" : "▼"}${Math.abs(c.pct).toFixed(1)}%</span> ` : ""}<span class="${sign(u)}">${u == null ? "相場未取得" : "含み益 " + signed(u)}</span></div></div>`; }).join("")}</div>`;
+  return `<div class="pad">
+    <div class="chips">${["すべて", ...used].map(g => `<button class="gchip ${fGame === g ? "on" : ""}" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+    <div class="seg"><button class="${fKind !== "BOX" ? "on" : ""}" data-k="シングル">カード（${nCard}）</button><button class="${fKind === "BOX" ? "on" : ""}" data-k="BOX">BOX（${nBox}）</button></div>
+    <div class="sbox"><label class="s"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#333" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" placeholder="登録カードを探す" value="${esc(q)}"></label>
+      <button class="rbtn" id="b-grid" aria-label="表示の切り替え">${gridView ? "☰" : "▦"}</button>
+      <button class="rbtn" id="b-sort" aria-label="並び替え（今：${sortName}）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button></div>
+    <div class="note" style="margin:-4px 0 8px">${list.length}件・${money(list.reduce((s, i) => s + val(i), 0))}円（${sortName}）</div>
+    ${body}</div>`;
 }
+let fHist = "一覧";
 function vHist() {
-  const list = pick("売却済").sort((a, b) => String(b.sold_date || "").localeCompare(String(a.sold_date || "")));
-  const tot = list.reduce((s, i) => s + (real(i) || 0), 0), exps = S.exp.reduce((s, e) => s + int(e.quantity, 1) * int(e.unit_price), 0);
-  return `<div class="pad">${filterChips()}
-    <div class="stats">
-      <div class="stat"><div class="t">売れた件数</div><div class="v">${list.length}件</div></div>
+  const qq = q.trim().toLowerCase(), hit = i => !qq || [i.name, i.card_code, i.card_number].some(x => String(x || "").toLowerCase().includes(qq));
+  const ev = [];
+  for (const i of S.items) {
+    if (!hit(i)) continue;
+    if (fHist !== "売却") ev.push({t: "buy", d: String(i.purchase_date || String(i.created_at || "").slice(0, 10) || ""), i});
+    if (i.status === "売却済" && fHist !== "購入") ev.push({t: "sell", d: String(i.sold_date || ""), i});
+  }
+  ev.sort((a, b) => b.d.localeCompare(a.d) || (a.t === "sell" ? -1 : 1));
+  const sold = S.items.filter(i => i.status === "売却済" && hit(i)), tot = sold.reduce((s, i) => s + (real(i) || 0), 0);
+  const exps = S.exp.reduce((s, e) => s + int(e.quantity, 1) * int(e.unit_price), 0);
+  const unit = i => (i.kind || "BOX") === "BOX" ? "個" : "枚";
+  return `<div class="pad">
+    <div class="chips">${["一覧", "購入", "売却"].map(h => `<button class="gchip ${fHist === h ? "on" : ""}" data-hf="${h}" style="min-width:86px">${h}</button>`).join("")}</div>
+    <div class="sbox" style="margin-top:10px"><label class="s"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#333" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" placeholder="カード名で検索" value="${esc(q)}"></label></div>
+    ${fHist === "売却" ? `<div class="stats">
+      <div class="stat"><div class="t">売れた件数</div><div class="v">${sold.length}件</div></div>
       <div class="stat"><div class="t">売れた利益</div><div class="v ${sign(tot)}">${signed(tot)}円</div></div>
-      ${fKind === "すべて" && fGame === "すべて"
-        ? `<div class="stat"><div class="t">経費を引くと</div><div class="v ${sign(tot - exps)}">${signed(tot - exps)}円</div></div>`
-        : `<div class="stat"><div class="t">1件あたり</div><div class="v ${sign(tot)}">${list.length ? signed(tot / list.length) + "円" : "—"}</div></div>`}
-    </div>
-    ${list.length ? `<div class="list">${list.map(i => { const r = real(i);
-      return `<div class="item" data-u="${i.uid}">${thumb(i)}<div class="n">${esc(i.name || "(名前なし)")}</div><div class="p">${i.sold_price ? money(int(i.sold_price)) + "円" : "—"}</div>
-      <div class="m">${pill(i.sold_platform || "未定")}<span>×${int(i.quantity, 1)}</span><span>${esc(String(i.sold_date || "").replace(/-/g, "/"))}</span></div>
-      <div class="d ${sign(r)}">${r == null ? "" : "利益 " + signed(r) + "円"}</div></div>`; }).join("")}</div>`
-      : `<div class="empty">売れた商品はまだありません</div>`}</div>`;
+      <div class="stat"><div class="t">経費を引くと</div><div class="v ${sign(tot - exps)}">${signed(tot - exps)}円</div></div></div>` : ""}
+    ${ev.length ? `<div class="hlist">${ev.slice(0, 300).map(({t, d, i}) => { const r = real(i), n = int(i.quantity, 1);
+      return `<div class="hc">${art(i)}
+      <div><span class="tag ${t}">${t === "buy" ? "購入" : "売却"}</span>
+        <div class="nm">${esc(i.name || "(名前なし)")}</div>
+        <div class="mt">${[i.rarity, [i.card_code, i.card_number].filter(Boolean).join(" "), (i.kind || "BOX") === "BOX" ? i.condition : ""].filter(Boolean).map(esc).join("<br>")}
+          ${(i.kind || "BOX") === "BOX" || !i.rarity ? "" : ""}<br>${t === "buy" ? "購入日" : "売却日"}：${esc(d.replace(/-/g, "/") || "—")}${t === "sell" ? `<br>販売先：${esc(i.sold_platform || "未定")}` : ""}</div>
+        <div class="am">${t === "buy" ? `購入金額：¥${money(int(i.purchase_price))}/1${unit(i)}` : `販売金額：¥${money(int(i.sold_price))}/1${unit(i)}`}${n > 1 ? `<span class="mt">（×${n}）</span>` : ""}</div>
+        ${t === "sell" && r != null ? `<div class="mt">利益 <b class="${sign(r)}">${signed(r)}円</b></div>` : ""}</div>
+      <div class="bs"><button data-act="edit" data-u="${i.uid}">編集</button>${t === "buy" && i.status === "保有中" ? `<button class="r" data-act="sell" data-u="${i.uid}">売却</button>` : ""}</div></div>`; }).join("")}</div>`
+      : `<div class="empty">まだ取引がありません</div>`}</div>`;
 }
 function vExp() {
   const types = EXP_FILTERS[fExp][1];
@@ -513,10 +606,58 @@ function sellForm(u) {
     $("#s-prev").innerHTML = `手数料 ${yen(f)} → この売却の利益 <b class="${sign(pr)}">${yen(pr)}</b>`; };
   ["#s-q", "#s-p", "#s-pf", "#s-sh"].forEach(s => $(s).addEventListener("input", upd)); upd();
 }
+async function changeQty(u, d) {   // 登録カードの −／＋
+  const i = S.items.find(x => x.uid === u); if (!i) return;
+  const n = int(i.quantity, 1) + d;
+  if (n < 1) { toast("0にするときは「詳細」→「削除」か「売れた」を使ってください"); return; }
+  const old = i.quantity; i.quantity = n; render();
+  try { await saveItem(i); store("tcg_cache", S); }
+  catch (e) { i.quantity = old; render(); toast(e.message); }
+}
+// ---- カード一覧（クラウドの tcg_cards）から探して選ぶ（パソコン版の「カードを探して追加」と同じ） ----
+const kata = s => String(s || "").normalize("NFKC").replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).toLowerCase()
+  .replace(/[\s・\-‐_/()（）\[\]【】「」『』:：,，]/g, "");
+let cardHits = [], cardSel = null, cardTimer = null, cardSeq = 0;
+function cardLabel(c) {
+  const num = [c.genre === "ポケモン" ? c.set_code : "", c.number].filter(Boolean).join(" ");
+  return `${esc(c.name)} ${esc(c.rarity || "")}${num ? ` ［${esc(num)}］` : ""}`;
+}
+async function searchCards(text, genre) {
+  const words = String(text || "").split(/[\s　]+/).map(kata).filter(Boolean).slice(0, 5);
+  const box = $("#e-pick"); if (!box) return;
+  if (!words.length) { box.innerHTML = ""; box.classList.add("hide"); return; }
+  const seq = ++cardSeq;
+  const conds = words.map(w => `search.ilike.*${encodeURIComponent(w)}*`).join(",");
+  const g = ["ポケモン", "ワンピース"].includes(genre) ? `&genre=eq.${encodeURIComponent(genre)}` : `&genre=in.(${encodeURIComponent("ポケモン")},${encodeURIComponent("ワンピース")})`;
+  try {
+    const res = await api("GET", `/rest/v1/tcg_cards?select=id,genre,name,rarity,set_code,number,set_name&kind=eq.${encodeURIComponent("シングル")}&and=(${conds})${g}&order=group_id.desc,id.desc&limit=40`);
+    if (seq !== cardSeq || !$("#e-pick")) return;
+    cardHits = res || [];
+    box.classList.remove("hide");
+    box.innerHTML = cardHits.length ? cardHits.map((c, k) => `<div data-pc="${k}">${cardLabel(c)}<div class="x">${esc(c.set_name || "")}</div></div>`).join("")
+      : `<div class="x">見つかりませんでした（言葉を減らしてみてください）</div>`;
+  } catch (e) { box.classList.remove("hide"); box.innerHTML = `<div class="x">カード一覧を読めませんでした：${esc(e.message)}</div>`; }
+}
+function pickCard(k) {
+  const c = cardHits[k]; if (!c) return;
+  cardSel = c;
+  $("#e-k").value = "シングル"; $("#e-g").value = c.genre;
+  $("#e-n").value = c.name;
+  if (c.genre === "ポケモン") { $("#e-cc").value = c.set_code || ""; $("#e-cn").value = c.number || ""; }
+  else { $("#e-cc").value = c.number || ""; $("#e-cn").value = ""; }
+  $("#e-r").value = c.rarity || "";
+  $("#e-pick").classList.add("hide"); $("#e-find").value = "";
+  $("#e-picked").textContent = "✓ カード一覧から選びました：" + c.name + " " + (c.rarity || "");
+  $("#e-k").dispatchEvent(new Event("change"));
+}
 function editForm(u) {
-  const i = u ? S.items.find(x => x.uid === u) : {kind: fKind === "シングル" ? "シングル" : "BOX", category: fGame === "すべて" ? "ポケモン" : fGame, quantity: 1, status: "保有中", purchase_date: today()};
+  const i = u ? S.items.find(x => x.uid === u) : {kind: fKind === "BOX" ? "BOX" : "シングル", category: fGame === "すべて" ? "ポケモン" : fGame, quantity: 1, status: "保有中", purchase_date: today()};
   const kind = i.kind || "BOX";
+  cardSel = null;
   openSheet(`<h2>${u ? "✏️ 編集" : "＋ 在庫を追加"}</h2>
+  <div id="e-findbox" class="${kind === "シングル" ? "" : "hide"}"><label class="f">🔎 カード一覧から探す（選ぶだけで番号などが入ります）</label>
+  <input class="in2" id="e-find" placeholder="例）オドリドリ SAR／OP01-120" autocomplete="off"><div class="pick hide" id="e-pick"></div>
+  <div class="note ok" id="e-picked">${i.snkr_id ? "✓ カード一覧から選んだカードです" : ""}</div></div>
   <div class="row2"><div><label class="f">種類</label><select class="in2" id="e-k">${opt(["BOX", "シングル"], kind)}</select></div>
   <div><label class="f">ジャンル</label><select class="in2" id="e-g">${opt(GAMES, i.category || "ポケモン")}</select></div></div>
   <label class="f">名前</label><input class="in2" id="e-n" value="${esc(i.name || "")}" placeholder="例）ストームエメラルダ">
@@ -525,13 +666,16 @@ function editForm(u) {
   <div><label class="f">購入単価</label><input class="in2" id="e-p" type="number" inputmode="numeric" value="${int(i.purchase_price) || ""}"></div></div>
   <div class="row2"><div><label class="f">型番</label><input class="in2" id="e-cc" value="${esc(i.card_code || "")}" placeholder="例）M6a"></div>
   <div><label class="f">番号</label><input class="in2" id="e-cn" value="${esc(i.card_number || "")}" placeholder="例）136/103"></div></div>
+  <label class="f">レアリティ</label><input class="in2" id="e-r" value="${esc(i.rarity || "")}" placeholder="例）SAR">
   <label class="f">購入日</label><input class="in2" id="e-d" type="date" value="${esc(i.purchase_date || "")}">
   <label class="f">メモ</label><input class="in2" id="e-m" value="${esc(i.memo || "")}">
   <button class="btn primary" data-act="save" data-u="${u || ""}">保存</button>
   ${u ? "" : `<div class="note">保存すると、次のクラウドの自動更新（2時間ごと）で相場が入ります。</div>`}`);
   const recond = () => { const cur = $("#e-c").value, list = condFor($("#e-k").value, $("#e-g").value);
     $("#e-c").innerHTML = opt(list, list.includes(cur) ? cur : list[0]); };
-  $("#e-k").addEventListener("change", recond); $("#e-g").addEventListener("change", recond);
+  $("#e-k").addEventListener("change", () => { recond(); $("#e-findbox").classList.toggle("hide", $("#e-k").value !== "シングル"); });
+  $("#e-g").addEventListener("change", recond);
+  $("#e-find").addEventListener("input", ev => { clearTimeout(cardTimer); cardTimer = setTimeout(() => searchCards(ev.target.value, $("#e-g").value), 350); });
 }
 
 // ============ 操作 ============
@@ -572,7 +716,11 @@ async function act(a, u) {
       const base = i || {uid: uid(), status: "保有中", created_at: nowStr(), market_price: null, search_keyword: "", rarity: ""};
       const x = {...base, kind: $("#e-k").value, category: $("#e-g").value, name, condition: $("#e-c").value, quantity: Math.max(1, int($("#e-q").value, 1)),
         purchase_price: int($("#e-p").value), card_code: $("#e-cc").value.trim(), card_number: $("#e-cn").value.trim(),
-        purchase_date: $("#e-d").value, memo: $("#e-m").value};
+        rarity: $("#e-r").value.trim(), purchase_date: $("#e-d").value, memo: $("#e-m").value};
+      // カード一覧で選んだカードなら、スニダンの商品番号も入れる（手で書き換えたら外す）
+      const same = (a, b) => String(a || "") === String(b || "");
+      if (cardSel && same(x.name, cardSel.name)) x.snkr_id = String(cardSel.id);
+      else if (i && i.snkr_id && !(same(x.name, i.name) && same(x.card_code, i.card_code) && same(x.card_number, i.card_number) && same(x.rarity, i.rarity))) x.snkr_id = "";
       await saveItem(x); if (i) Object.assign(i, x); else S.items.push(x); toast(i ? "保存しました" : "追加しました");
     } else if (a === "del") {
       if (!$("#sbody").dataset.confirm) { $("#sbody").dataset.confirm = "1"; toast("もう一度押すと削除します"); setTimeout(() => delete $("#sbody").dataset.confirm, 3000); return; }
@@ -603,13 +751,19 @@ async function doLogin(signup) {
   } catch (e) { $("#lerr").textContent = e.message; }
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("button, .item, .grow"); if (!t) { if (e.target.id === "sbg") closeSheet(); return; }
+  const t = e.target.closest("button, .item, .grow, .art[data-u], .nm[data-u], .pick [data-pc]"); if (!t) { if (e.target.id === "sbg") closeSheet(); return; }
   if (t.id === "b-login") return doLogin(false);
   if (t.id === "b-signup") return doLogin(true);
   if (t.id === "b-reload") return refresh(false);
   if (t.id === "b-out") return logout();
   if (t.id === "b-eye") { hideMoney = !hideMoney; store("tcg_hide", hideMoney || undefined); return render(); }
   if (t.dataset.pp) { fPeriod = int(t.dataset.pp); return render(); }
+  if (t.dataset.hf) { fHist = t.dataset.hf; return render(); }
+  if (t.id === "b-grid") { gridView = !gridView; store("tcg_grid", gridView); return render(); }
+  if (t.id === "b-sort") { const o = ["value", "up", "down", "name"]; fSort = o[(o.indexOf(fSort) + 1) % o.length]; return render(); }
+  if (t.dataset.qu || t.dataset.qd) return changeQty(t.dataset.qu || t.dataset.qd, t.dataset.qu ? 1 : -1);
+  if (t.dataset.u2) return detail(t.dataset.u2);
+  if (t.dataset.pc) return pickCard(+t.dataset.pc);
   if (t.id === "fab") return view === "exp" ? expForm(null) : editForm(null);
   if (t.dataset.v) { view = t.dataset.v; window.scrollTo(0, 0); return render(); }
   if (t.dataset.k) { fKind = t.dataset.k; return render(); }
@@ -617,8 +771,9 @@ document.addEventListener("click", e => {
   if (t.dataset.ef) { fExp = int(t.dataset.ef); return render(); }
   if (t.dataset.act) return act(t.dataset.act, t.dataset.u);
   if (t.classList.contains("item") && t.dataset.e) return expForm(t.dataset.e);
-  if (t.dataset.gg) { fGame = t.dataset.gg; fKind = "すべて"; view = "cards"; window.scrollTo(0, 0); return render(); }
-  if (t.classList.contains("item")) return detail(t.dataset.u);
+  if (t.dataset.gg) { fGame = t.dataset.gg; fKind = t.dataset.gk === "BOX" ? "BOX" : t.dataset.gk === "カード" ? "シングル" : "すべて"; view = "cards"; window.scrollTo(0, 0); return render(); }
+  if (t.dataset.og) { openG[t.dataset.og] = !openG[t.dataset.og]; store("tcg_openg", openG); return render(); }
+  if (t.classList.contains("item") || t.classList.contains("art") || t.classList.contains("nm")) return detail(t.dataset.u);
 });
 document.addEventListener("input", e => { if (e.target.id === "q") { q = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); } });
 document.addEventListener("change", e => { if (e.target.id === "sort") { fSort = e.target.value; render(); } });
