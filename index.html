@@ -28,8 +28,13 @@ button,input,select{font:inherit;color:inherit}
 .iconbtn{width:42px;height:42px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:#333;border-radius:12px}
 .iconbtn svg{width:26px;height:26px}
 .tabs{display:flex;padding:0 4px;gap:2px;overflow-x:auto;scrollbar-width:none}
-.tabs button{flex:1 0 auto;border:0;background:none;padding:10px 10px 9px;font-size:14.5px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
-.tabs button.on{color:var(--red);border-bottom-color:var(--red)}
+.tabs{position:relative}
+.tabs button{flex:1 0 auto;border:0;background:none;padding:10px 10px 12px;font-size:14.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;transition:color .25s}
+.tabs button.on{color:var(--red)}
+.tabs .ind{position:absolute;left:0;bottom:0;height:3px;width:10px;background:var(--red);border-radius:2px;
+ transform-origin:0 0;transition:transform .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1);will-change:transform}
+#view{will-change:transform;touch-action:pan-y}
+#view.anim{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease}
 .pad{padding:14px 16px}
 .lbl{color:var(--sub);font-size:14px;display:flex;align-items:center;gap:6px}
 .total{display:flex;align-items:center;justify-content:space-between}
@@ -69,10 +74,11 @@ button,input,select{font:inherit;color:inherit}
 .sumcard .v{font-size:22px;font-weight:800}
 .empty{color:var(--muted);text-align:center;padding:34px 10px}
 .fab{position:fixed;right:18px;bottom:calc(var(--safe-b) + 22px);width:58px;height:58px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px rgba(232,56,61,.4);cursor:pointer;z-index:15}
-.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:20}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:20}
+.sheet-bg.open{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;
- padding:10px 18px calc(var(--safe-b) + 22px);transform:translateY(105%);transition:transform .25s ease;z-index:21;max-width:640px;margin:0 auto}
-.sheet{visibility:hidden}.sheet.open{transform:none;visibility:visible}.sheet .grab{width:40px;height:5px;border-radius:3px;background:#d5d7dd;margin:4px auto 12px}
+ padding:10px 18px calc(var(--safe-b) + 22px);transform:translate3d(0,105%,0);transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s linear .34s;will-change:transform;z-index:21;max-width:640px;margin:0 auto}
+.sheet{visibility:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.sheet.open{transform:translate3d(0,0,0);visibility:visible;transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s}.sheet .grab{width:40px;height:5px;border-radius:3px;background:#d5d7dd;margin:4px auto 12px}
 .sheet h2{font-size:19px;margin:0 0 4px}.sheet .sub{color:var(--sub);font-size:13px;margin-bottom:8px}
 .big{font-size:30px;font-weight:800;margin:4px 0}
 .kv{display:grid;grid-template-columns:7em 1fr;gap:6px 10px;font-size:15px;margin:10px 0}.kv div:nth-child(odd){color:var(--sub)}
@@ -87,6 +93,8 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 .login{max-width:420px;margin:8vh auto 0;padding:0 18px}.login h1{font-size:26px;margin:10px 0 6px}
 .err{color:var(--red);font-size:14px;min-height:1.4em;margin-top:8px}.ok{color:var(--green)}
 .hide{display:none!important}
+.photo{background:#f3f3f5!important;padding:0!important;overflow:hidden;position:relative}
+.photo .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 /* マイカ風の追加部品 */
 .eye{border:0;background:none;color:#555;cursor:pointer;padding:6px}.eye svg{width:30px;height:30px}
 .grow.sub{padding:11px 2px 11px 22px}.grow.sub .n{font-size:15px;color:#444}.grow.sub .a{font-size:15px}
@@ -130,10 +138,11 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 .hc .bs button.r{background:var(--red);color:#fff}
 .pick{border:1px solid var(--line);border-radius:12px;max-height:240px;overflow-y:auto;margin-top:6px}
 .pick div{padding:10px 12px;border-bottom:1px solid var(--line);font-size:14.5px;cursor:pointer}.pick div:last-child{border-bottom:0}
-.pick .x{color:var(--sub);font-size:12.5px}
+.pick .x{display:block;color:var(--sub);font-size:12.5px}
+.pick .pr{display:flex;gap:10px;align-items:center}.pick .pr img{width:40px;height:56px;object-fit:contain;flex:none;border-radius:4px;background:#f3f3f5}
 .spin{display:inline-block;width:18px;height:18px;border:2px solid #ccc;border-top-color:var(--red);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.sheet{transition:none}.spin{animation:none}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet.open,.sheet-bg,#view.anim,.tabs .ind{transition:none}.spin{animation:none}}
 </style>
 </head>
 <body>
@@ -163,6 +172,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
         <button data-v="cards">登録カード</button>
         <button data-v="hist">取引履歴</button>
         <button data-v="exp">経費</button>
+        <span class="ind" id="ind"></span>
       </nav>
     </div>
     <div id="view"></div>
@@ -263,7 +273,47 @@ async function pull() {
     else if (r.tbl === "settings") { try { const v = JSON.parse(d.value); set[r.uid] = (set[r.uid] && typeof v === "object" && !Array.isArray(v)) ? {...set[r.uid], ...v} : v; } catch (e) {} }
   }
   S = {items, exp, ph, set}; store("tcg_cache", S);
+  loadImages().then(n => { if (n) render(); }).catch(() => {});
 }
+// ---- カードの写真（カード一覧に入っている、スニダンの写真の場所）。在庫ごとに 在庫uid → 写真URL を覚えておく ----
+let IMG = load("tcg_imgs") || {};
+async function loadImages() {
+  const kat = s => String(s || "").normalize("NFKC").replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).toLowerCase().replace(/[\s・\-‐_/()（）\[\]【】「」『』:：,，]/g, "");
+  const items = S.items.filter(i => i.name), out = {};
+  const q = (path) => api("GET", "/rest/v1/tcg_cards?" + path).catch(() => []);
+  const chunk = (a, n) => { const r = []; for (let k = 0; k < a.length; k += n) r.push(a.slice(k, k + n)); return r; };
+  // 1) カード一覧から選んだもの（スニダンの商品番号がある）
+  const ids = [...new Set(items.map(i => int(i.snkr_id)).filter(Boolean))];
+  for (const part of chunk(ids, 80)) for (const c of await q(`select=id,image_url&id=in.(${part.join(",")})`))
+    for (const i of items) if (int(i.snkr_id) === c.id && c.image_url) out[i.uid] = c.image_url;
+  // 2) シングル：番号で引いて、名前（と弾）が合うもの
+  const singles = items.filter(i => !out[i.uid] && (i.kind || "BOX") === "シングル");
+  const numOf = i => (i.category || "ポケモン") === "ポケモン" ? String(i.card_number || "").trim() : String(i.card_code || "").trim().toUpperCase();
+  const nums = [...new Set(singles.map(numOf).filter(n => n.length >= 3))];
+  const cands = [];
+  for (const part of chunk(nums, 40)) cands.push(...await q(`select=id,genre,name,set_code,number,image_url&kind=eq.${encodeURIComponent("シングル")}&number=in.(${part.map(n => '"' + encodeURIComponent(n) + '"').join(",")})&order=group_id.desc&limit=2000`));
+  for (const i of singles) {
+    const n = numOf(i), nm = kat(i.name), sc = kat(i.card_code);
+    const hit = cands.find(c => c.image_url && c.number.toUpperCase() === n.toUpperCase() && kat(c.name) === nm
+      && ((i.category || "ポケモン") !== "ポケモン" || !sc || kat(c.set_code) === sc));
+    if (hit) out[i.uid] = hit.image_url;
+  }
+  // 3) BOX：弾の名前が商品名に入っているもの
+  const boxes = items.filter(i => !out[i.uid] && (i.kind || "BOX") === "BOX");
+  if (boxes.length) {
+    const bl = await q(`select=id,genre,set_name,full_name,image_url&kind=eq.BOX&order=group_id.desc&limit=1000`);
+    for (const i of boxes) {
+      const nm = kat(i.name);
+      const hit = bl.find(c => c.image_url && c.set_name && (i.category || "ポケモン") === c.genre && kat(c.set_name).length >= 3
+        && (nm.includes(kat(c.set_name)) || kat(c.set_name).includes(nm)));
+      if (hit) out[i.uid] = hit.image_url;
+    }
+  }
+  const changed = JSON.stringify(out) !== JSON.stringify(IMG);
+  IMG = out; store("tcg_imgs", IMG);
+  return changed;
+}
+const imgTag = (i, cls) => IMG[i.uid] ? `<img class="${cls}" src="${esc(IMG[i.uid])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
 async function saveItem(it) {   // 1行を保存（パソコン版には次の同期で届く）
   const {uid: u, ...data} = it;
   await api("POST", "/rest/v1/tcg_rows?on_conflict=user_id,tbl,uid",
@@ -382,14 +432,15 @@ function lineChart(pts, id) {   // pts: [{d, v}] → SVG の折れ線（DMMマ�
     <line class="cur" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#e8383d" stroke-width="1.5" opacity="0"/></svg><div class="tip hide"></div></div>`;
 }
 function chartTouch(el, clientX) {   // グラフを指でなぞると、その日の金額を出す
-  const pts = JSON.parse(el.dataset.pts), g = JSON.parse(el.dataset.geo), r = el.getBoundingClientRect();
+  const pts = el._pts ||= JSON.parse(el.dataset.pts), g = el._geo ||= JSON.parse(el.dataset.geo), r = el.getBoundingClientRect();
   const sx = (clientX - r.left) / r.width * g.W, i = Math.max(0, Math.min(g.n - 1, Math.round((sx - g.L) / ((g.W - g.L - g.R) || 1) * (g.n - 1))));
   const px = g.L + (g.n > 1 ? (g.W - g.L - g.R) * i / (g.n - 1) : (g.W - g.L - g.R) / 2);
   const cur = el.querySelector(".cur"); cur.setAttribute("x1", px); cur.setAttribute("x2", px); cur.setAttribute("opacity", 1);
   const tip = el.querySelector(".tip"); tip.classList.remove("hide"); tip.style.left = (px / g.W * 100) + "%";
   tip.textContent = `${pts[i][0].replace(/-/g, "/")}　${money(pts[i][1])}円`;
 }
-function thumb(i) {   // カード画像の代わり：ジャンルの色の札
+function thumb(i) {   // カードの写真（無ければジャンルの色の札）
+  if (IMG[i.uid]) return `<div class="thumb photo">${imgTag(i, "ph")}</div>`;
   const c = GCOL[i.category || "ポケモン"] || "#6b7280", t = (i.kind || "BOX") === "BOX" ? "BOX" : (i.card_code || (i.name || "").slice(0, 4));
   return `<div class="thumb" style="background:linear-gradient(160deg,${c},${c}bb)">${esc(t)}</div>`;
 }
@@ -397,6 +448,7 @@ function render() {
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
   $("#fab").classList.toggle("hide", view !== "cards" && view !== "exp");
   $("#view").innerHTML = ({port: vPort, cards: vCards, hist: vHist, exp: vExp, more: vMore})[view]();
+  moveInd();
 }
 const EYE = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5C5 5 1 12 1 12s4 7 11 7 11-7 11-7-4-7-11-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>`;
 const EYE_OFF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c7 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6C3.6 8.3 2 12 2 12s3 6 10 6a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
@@ -454,6 +506,7 @@ let gridView = load("tcg_grid") !== false;
 function art(i, cls = "art") {   // カード画像の代わり：ジャンルの色の札（名前と型番）
   const c = GCOL[i.category || "ポケモン"] || "#6b7280", box = (i.kind || "BOX") === "BOX";
   const code = [i.card_code, i.card_number].filter(Boolean).join(" ");
+  if (IMG[i.uid]) return `<div class="${cls} photo" data-u="${i.uid}">${imgTag(i, "ph")}</div>`;
   return `<div class="${cls}" data-u="${i.uid}" style="background:linear-gradient(160deg,${c},${c}99 70%,${c}cc)">
     <div class="g">${esc(i.category || "ポケモン")}${box ? "・BOX" : ""}</div><div class="t">${esc(i.name || "")}</div><div class="k">${esc(box ? (i.condition || "") : code)}</div></div>`;
 }
@@ -565,8 +618,9 @@ function vMore() {
 }
 
 // ============ 下から出る画面 ============
-function openSheet(html) { $("#sbody").innerHTML = html; $("#sbg").style.display = "block"; requestAnimationFrame(() => $("#sheet").classList.add("open")); }
-function closeSheet() { $("#sheet").classList.remove("open"); setTimeout(() => $("#sbg").style.display = "none", 220); }
+function openSheet(html) { $("#sbody").innerHTML = html; $("#sheet").scrollTop = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => { $("#sbg").classList.add("open"); $("#sheet").classList.add("open"); })); }
+function closeSheet() { $("#sheet").classList.remove("open"); $("#sbg").classList.remove("open"); }
 const platforms = () => ["未定", ...Object.keys(S.set.fees || DEF.fees).filter(k => k !== "未定")];
 const opt = (list, v) => list.map(x => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("");
 function detail(u) {
@@ -574,7 +628,8 @@ function detail(u) {
   const c = changes()[u], sold = i.status === "売却済", r = real(i), un = unreal(i);
   const per = dailyPrices()[u] || {}; if (!sold && i.market_price) per[today()] = int(i.market_price);
   const pts = Object.keys(per).sort().map(d => ({d, v: per[d]}));
-  openSheet(`<h2>${esc(i.name || "(名前なし)")}</h2><div class="sub">${esc(i.kind || "BOX")}・${esc(i.category || "ポケモン")} ${pill(i.condition)}</div>
+  openSheet(`${IMG[u] ? `<img src="${esc(IMG[u])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()" style="display:block;height:240px;max-width:100%;object-fit:contain;margin:0 auto 12px;border-radius:10px">` : ""}
+  <h2>${esc(i.name || "(名前なし)")}</h2><div class="sub">${esc(i.kind || "BOX")}・${esc(i.category || "ポケモン")} ${pill(i.condition)}</div>
   ${sold ? "" : `<div class="big">${i.market_price ? money(int(i.market_price)) + "円" : "相場未取得"}</div>
     ${c ? `<div class="${sign(c.diff)}" style="font-weight:700">${c.diff > 0 ? "▲" : c.diff < 0 ? "▼" : "→"} ${hideMoney ? "" : Math.abs(c.diff).toLocaleString() + "円"}（${c.pct >= 0 ? "+" : ""}${c.pct.toFixed(1)}%）</div>` : ""}
     ${pts.length > 1 ? lineChart(pts, "ch-item") : ""}`}
@@ -630,11 +685,11 @@ async function searchCards(text, genre) {
   const conds = words.map(w => `search.ilike.*${encodeURIComponent(w)}*`).join(",");
   const g = ["ポケモン", "ワンピース"].includes(genre) ? `&genre=eq.${encodeURIComponent(genre)}` : `&genre=in.(${encodeURIComponent("ポケモン")},${encodeURIComponent("ワンピース")})`;
   try {
-    const res = await api("GET", `/rest/v1/tcg_cards?select=id,genre,name,rarity,set_code,number,set_name&kind=eq.${encodeURIComponent("シングル")}&and=(${conds})${g}&order=group_id.desc,id.desc&limit=40`);
+    const res = await api("GET", `/rest/v1/tcg_cards?select=id,genre,name,rarity,set_code,number,set_name,image_url&kind=eq.${encodeURIComponent("シングル")}&and=(${conds})${g}&order=group_id.desc,id.desc&limit=40`);
     if (seq !== cardSeq || !$("#e-pick")) return;
     cardHits = res || [];
     box.classList.remove("hide");
-    box.innerHTML = cardHits.length ? cardHits.map((c, k) => `<div data-pc="${k}">${cardLabel(c)}<div class="x">${esc(c.set_name || "")}</div></div>`).join("")
+    box.innerHTML = cardHits.length ? cardHits.map((c, k) => `<div data-pc="${k}" class="pr">${c.image_url ? `<img src="${esc(c.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<span>${cardLabel(c)}<span class="x">${esc(c.set_name || "")}</span></span></div>`).join("")
       : `<div class="x">見つかりませんでした（言葉を減らしてみてください）</div>`;
   } catch (e) { box.classList.remove("hide"); box.innerHTML = `<div class="x">カード一覧を読めませんでした：${esc(e.message)}</div>`; }
 }
@@ -719,7 +774,7 @@ async function act(a, u) {
         rarity: $("#e-r").value.trim(), purchase_date: $("#e-d").value, memo: $("#e-m").value};
       // カード一覧で選んだカードなら、スニダンの商品番号も入れる（手で書き換えたら外す）
       const same = (a, b) => String(a || "") === String(b || "");
-      if (cardSel && same(x.name, cardSel.name)) x.snkr_id = String(cardSel.id);
+      if (cardSel && same(x.name, cardSel.name)) { x.snkr_id = String(cardSel.id); if (cardSel.image_url) { IMG[x.uid] = cardSel.image_url; store("tcg_imgs", IMG); } }
       else if (i && i.snkr_id && !(same(x.name, i.name) && same(x.card_code, i.card_code) && same(x.card_number, i.card_number) && same(x.rarity, i.rarity))) x.snkr_id = "";
       await saveItem(x); if (i) Object.assign(i, x); else S.items.push(x); toast(i ? "保存しました" : "追加しました");
     } else if (a === "del") {
@@ -728,6 +783,56 @@ async function act(a, u) {
     }
     store("tcg_cache", S); closeSheet(); render();
   } catch (e) { toast(e.message); }
+}
+
+// ============ タブの下線・横スライドでタブ移動 ============
+const TABS = ["port", "cards", "hist", "exp"];
+function moveInd() {
+  const b = document.querySelector(`#nav button[data-v="${view}"]`), ind = $("#ind");
+  if (!ind) return;
+  if (!b) { ind.style.opacity = 0; return; }
+  ind.style.opacity = 1; ind.style.width = b.offsetWidth - 16 + "px";
+  ind.style.transform = `translateX(${b.offsetLeft + 8}px)`;
+  const nav = $("#nav"); if (b.offsetLeft < nav.scrollLeft || b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth)
+    nav.scrollTo({left: b.offsetLeft - 20, behavior: "smooth"});
+}
+window.addEventListener("resize", moveInd);
+function goTab(next, dir) {   // dir: 1=左へスライド（右のタブへ） -1=右へ
+  const v = $("#view");
+  if (!dir || matchMedia("(prefers-reduced-motion: reduce)").matches) { view = next; window.scrollTo(0, 0); return render(); }
+  v.classList.add("anim"); v.style.transform = `translate3d(${-dir * 100}%,0,0)`; v.style.opacity = 0;
+  setTimeout(() => {
+    view = next; window.scrollTo(0, 0); render();
+    v.classList.remove("anim"); v.style.transform = `translate3d(${dir * 35}%,0,0)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { v.classList.add("anim"); v.style.transform = "translate3d(0,0,0)"; v.style.opacity = 1; }));
+    setTimeout(() => { v.classList.remove("anim"); v.style.transform = ""; }, 320);
+  }, 200);
+}
+{
+  let sx = 0, sy = 0, st = 0, dx = 0, mode = null;   // mode: null=未定 / "x"=横スライド中 / "no"=縦スクロールなど
+  const skip = el => el.closest(".chart, .chips, .tabs, input, select, textarea, .sheet, .qty, .seg, .periods");
+  const v = () => $("#view");
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || !TABS.includes(view) || $("#sheet").classList.contains("open") || skip(e.target)) { mode = "no"; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); dx = 0; mode = null;
+  }, {passive: true});
+  document.addEventListener("touchmove", e => {
+    if (mode === "no") return;
+    const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+    if (mode === null) { if (Math.abs(x) < 10 && Math.abs(y) < 10) return; mode = Math.abs(x) > Math.abs(y) * 1.4 ? "x" : "no"; if (mode === "no") return; }
+    const i = TABS.indexOf(view);
+    dx = x; if ((i === 0 && dx > 0) || (i === TABS.length - 1 && dx < 0)) dx = dx / 3;   // 端では少しだけ動く
+    v().style.transform = `translate3d(${dx}px,0,0)`;
+  }, {passive: true});
+  document.addEventListener("touchend", () => {
+    if (mode !== "x") { mode = null; return; }
+    mode = null;
+    const i = TABS.indexOf(view), w = window.innerWidth, fast = Math.abs(dx) / Math.max(1, Date.now() - st) > .45;
+    const dir = dx < 0 ? 1 : -1, j = i + dir;
+    if ((Math.abs(dx) > w * .22 || (fast && Math.abs(dx) > 30)) && j >= 0 && j < TABS.length) return goTab(TABS[j], dir);
+    const el = v(); el.classList.add("anim"); el.style.transform = "translate3d(0,0,0)";
+    setTimeout(() => { el.classList.remove("anim"); el.style.transform = ""; }, 300);
+  });
 }
 
 // ============ 起動・ログイン ============
@@ -765,7 +870,8 @@ document.addEventListener("click", e => {
   if (t.dataset.u2) return detail(t.dataset.u2);
   if (t.dataset.pc) return pickCard(+t.dataset.pc);
   if (t.id === "fab") return view === "exp" ? expForm(null) : editForm(null);
-  if (t.dataset.v) { view = t.dataset.v; window.scrollTo(0, 0); return render(); }
+  if (t.dataset.v) { const a = TABS.indexOf(view), b = TABS.indexOf(t.dataset.v);
+    if (t.dataset.v === view) return; return goTab(t.dataset.v, a >= 0 && b >= 0 ? Math.sign(b - a) : 0); }
   if (t.dataset.k) { fKind = t.dataset.k; return render(); }
   if (t.dataset.g) { fGame = t.dataset.g; return render(); }
   if (t.dataset.ef) { fExp = int(t.dataset.ef); return render(); }
