@@ -691,7 +691,8 @@ async function searchCards(text, genre) {
   if (!words.length) { box.innerHTML = ""; box.classList.add("hide"); return; }
   const seq = ++cardSeq;
   const conds = words.map(w => `search.ilike.*${encodeURIComponent(w)}*`).join(",");
-  const g = ["ポケモン", "ワンピース"].includes(genre) ? `&genre=eq.${encodeURIComponent(genre)}` : `&genre=in.(${encodeURIComponent("ポケモン")},${encodeURIComponent("ワンピース")})`;
+  const GS = ["ポケモン", "ワンピース", "遊戯王"];
+  const g = GS.includes(genre) ? `&genre=eq.${encodeURIComponent(genre)}` : `&genre=in.(${GS.map(encodeURIComponent).join(",")})`;
   try {
     const res = await api("GET", `/rest/v1/tcg_cards?select=id,genre,name,rarity,set_code,number,set_name,image_url&kind=eq.${encodeURIComponent("シングル")}&and=(${conds})${g}&order=group_id.desc,id.desc&limit=40`);
     if (seq !== cardSeq || !$("#e-pick")) return;
