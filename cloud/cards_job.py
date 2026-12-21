@@ -232,7 +232,12 @@ def main():
         except Exception:
             missing = []
         if missing:
-            qs = [f"{m.get('name', '')} {m.get('number', '')}".strip() for m in missing][:200]
+            qs = []   # 「名前＋番号」と、番号の打ち間違いに備えて「名前だけ」でも探す
+            for m in missing:
+                for q in (f"{m.get('name', '')} {m.get('number', '')}".strip(), str(m.get("name") or "").strip()):
+                    if q and q not in qs:
+                        qs.append(q)
+            qs = qs[:300]
             found = 0
             for k in range(0, len(qs), 20):
                 try:
