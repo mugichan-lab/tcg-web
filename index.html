@@ -277,6 +277,8 @@ async function pull() {
     else if (r.tbl === "settings") { try { const v = JSON.parse(d.value); set[r.uid] = (set[r.uid] && typeof v === "object" && !Array.isArray(v)) ? {...set[r.uid], ...v} : v; } catch (e) {} }
   }
   S = {items, exp, ph, set}; store("tcg_cache", S);
+  BASE = {}; for (const r of rows) if (r.tbl === "items" || r.tbl === "expenses") BASE[r.tbl + "|" + r.uid] = JSON.stringify(r.data || {});
+  store("tcg_base", BASE);
   loadImages().then(n => { if (n) render(); }).catch(() => {});
 }
 // ---- カードの写真（カード一覧に入っている、スニダンの写真の場所）。在庫ごとに 在庫uid → 写真URL を覚えておく ----
@@ -322,18 +324,30 @@ async function loadImages() {
   return changed;
 }
 const imgTag = (i, cls) => IMG[i.uid] ? `<img class="${cls}" src="${esc(IMG[i.uid])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
-async function saveItem(it) {   // 1行を保存（パソコン版には次の同期で届く）
+// 読み込んだときの中身（項目ごとの合体に使う）。別の端末で同じ行が変わっていても、両方の変更を残す
+let BASE = load("tcg_base") || {};
+const same = (a, b) => String(a ?? "").trim() === String(b ?? "").trim() || (a !== "" && b !== "" && a != null && b != null && !isNaN(a) && !isNaN(b) && Number(a) === Number(b));
+async function saveRow(tbl, it) {   // 1行を保存（パソコン版には次の同期で届く）
   const {uid: u, ...data} = it;
+  let out = data;
+  const bk = tbl + "|" + u, base = BASE[bk] ? JSON.parse(BASE[bk]) : null;
+  if (base) {   // 保存の直前にクラウドの最新を読み、このスマホで変えた項目だけを重ねる
+    try {
+      const cur = await api("GET", `/rest/v1/tcg_rows?select=data,deleted&tbl=eq.${tbl}&uid=eq.${encodeURIComponent(u)}&limit=1`);
+      if (cur && cur[0] && !cur[0].deleted && cur[0].data) {
+        const changed = {}; for (const k of Object.keys(data)) if (!same(data[k], base[k])) changed[k] = data[k];
+        out = {...cur[0].data, ...changed};
+        const loc = tbl === "items" ? S.items : S.exp, row = loc.find(x => x.uid === u);
+        if (row) Object.assign(row, out);   // 画面の中身も最新に
+      }
+    } catch (e) {}
+  }
   await api("POST", "/rest/v1/tcg_rows?on_conflict=user_id,tbl,uid",
-    [{user_id: session.uid, tbl: "items", uid: u, deleted: false, updated_at: Date.now(), data}], true,
+    [{user_id: session.uid, tbl, uid: u, deleted: false, updated_at: Date.now(), data: out}], true,
     {Prefer: "resolution=merge-duplicates,return=minimal"});
+  BASE[bk] = JSON.stringify(out); store("tcg_base", BASE);
 }
-async function saveRow(tbl, it) {   // 経費などの1行を保存
-  const {uid: u, ...data} = it;
-  await api("POST", "/rest/v1/tcg_rows?on_conflict=user_id,tbl,uid",
-    [{user_id: session.uid, tbl, uid: u, deleted: false, updated_at: Date.now(), data}], true,
-    {Prefer: "resolution=merge-duplicates,return=minimal"});
-}
+const saveItem = it => saveRow("items", it);
 async function deleteRow(tbl, u) {
   await api("POST", "/rest/v1/tcg_rows?on_conflict=user_id,tbl,uid",
     [{user_id: session.uid, tbl, uid: u, deleted: true, updated_at: Date.now(), data: null}], true,
