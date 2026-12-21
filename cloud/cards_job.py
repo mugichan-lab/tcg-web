@@ -52,6 +52,7 @@ def api(op, body=None):
 _FOREIGN = re.compile(r"英語版|中国語|簡体字|繁体字|韓国語|韓国版|中国版|海外版|英語|English", re.I)
 _SINGLE = re.compile(r"^(?P<head>.*?)\s*\[(?P<br>[^\]]+)\]\s*(?:【[^】]*】)?\s*[\(（](?P<set>.*)[\)）]\s*$")
 _OP_CODE = re.compile(r"^(?:OP|EB|ST|PRB|P)\d*-\d+", re.I)
+_YGO = re.compile(r"^(YGO-|ygo-)", re.I)
 
 
 def genre_of(product_number, name):
@@ -60,6 +61,8 @@ def genre_of(product_number, name):
         return "ポケモン"
     if pn.startswith("OPC-") or _OP_CODE.match(pn) or name.startswith("ワンピースカードゲーム"):
         return "ワンピース"
+    if _YGO.match(pn) or name.startswith("遊戯王"):
+        return "遊戯王"
     return None
 
 
@@ -113,8 +116,8 @@ _JS = r"""
 async ([ids, perPage, conc]) => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // ポケカ・ワンピースのまとめかどうか（最初のページで判断し、違えば中身は読まない）
-  const ours = a => /^pkmn-tcg|^OPC-|^(OP|EB|ST|PRB|P)\d*-\d+/i.test(a.productNumber || "") ||
-                    /^(ワンピースカードゲーム|ポケモンカードゲーム)/.test(a.localizedName || "");
+  const ours = a => /^pkmn-tcg|^OPC-|^(OP|EB|ST|PRB|P)\d*-\d+|^ygo-/i.test(a.productNumber || "") ||
+                    /^(ワンピースカードゲーム|ポケモンカードゲーム|遊戯王)/.test(a.localizedName || "");
   const out = [];
   const one = async g => {
     let page = 1, got = 0, status = 0;
@@ -138,6 +141,30 @@ async ([ids, perPage, conc]) => {
   for (let i = 0; i < ids.length; i += conc) {
     await Promise.all(ids.slice(i, i + conc).map(one));
     await sleep(150);
+  }
+  return out;
+}
+"""
+
+
+# まとめに入っていないカード（古い遊戯王など）を、名前で検索して足す
+_JS_SEARCH = r"""
+async (queries) => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const out = [], seen = new Set();
+  for (const q of queries) {
+    try {
+      const h = await (await fetch('/search?keywords=' + encodeURIComponent(q))).text();
+      const ids = [...new Set([...h.matchAll(/apparels\/(\d+)/g)].map(m => m[1]))].slice(0, 8);
+      for (const id of ids) {
+        if (seen.has(id)) continue; seen.add(id);
+        const x = await fetch('/v1/apparels/' + id); if (x.status !== 200) continue;
+        const a = await x.json();
+        out.push([0, a.id, a.productNumber || "", a.localizedName || a.name || "", (a.primaryMedia && a.primaryMedia.imageUrl) || ""]);
+        await sleep(120);
+      }
+    } catch (e) {}
+    await sleep(250);
   }
   return out;
 }
@@ -199,6 +226,28 @@ def main():
             g = ids[-1] + 1
             if (g - start) % 400 < CHUNK:
                 print(f"  …{g} まで（まとめ {n_groups}件・カード {len(seen)}件・{int(time.time() - t0)}秒）")
+        # みんなが登録しているシングルのうち、一覧に無いものを名前で探して足す
+        try:
+            missing = api("cards_missing").get("missing") or []
+        except Exception:
+            missing = []
+        if missing:
+            qs = [f"{m.get('name', '')} {m.get('number', '')}".strip() for m in missing][:200]
+            found = 0
+            for k in range(0, len(qs), 20):
+                try:
+                    res = page.evaluate(_JS_SEARCH, qs[k:k + 20])
+                except Exception:
+                    continue
+                for gid, aid, pn, name, img in res:
+                    if aid in seen:
+                        continue
+                    row = parse(aid, pn, name, gid, img)
+                    if row and row["kind"] == "シングル":
+                        seen.add(aid)
+                        rows[aid] = row
+                        found += 1
+            print(f"一覧に無かったカード {len(missing)}件を名前で探して、{found}枚を足しました")
         b.close()
     flush(force=True)
     print(f"完了: まとめ {n_groups}件を読み、カード {len(seen)}件を一覧に入れました（{int(time.time() - t0)}秒）")
