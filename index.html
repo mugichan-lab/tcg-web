@@ -172,7 +172,7 @@ button .ic+span,button .ic{margin-right:0}
 @keyframes s{to{transform:rotate(360deg)}}
 
 /* カードの詳しい画面（DMMマイカのように、右から出る1枚の画面） */
-.page{position:fixed;inset:0;z-index:18;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+.page{position:fixed;inset:0;z-index:18;background:#fff;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
  transform:translate3d(100%,0,0);transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s linear .32s;visibility:hidden;max-width:640px;margin:0 auto}
 .page.open{transform:translate3d(0,0,0);visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .phead{position:sticky;top:0;z-index:3;background:#fff;padding:calc(var(--safe-t) + 6px) 8px 6px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;box-shadow:0 1px 0 var(--line)}
@@ -197,8 +197,11 @@ button .ic+span,button .ic{margin-right:0}
 .bigqty span{font-size:34px;font-weight:600;min-width:3em;text-align:center}.bigqty small{font-size:16px;margin-left:2px}
 .pbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pbtns .btn{margin-top:6px}
 .ptabs{display:flex;border-bottom:1px solid var(--line);margin:18px -16px 0;position:sticky;top:calc(var(--safe-t) + 56px);background:#fff;z-index:1}
-.ptabs button{flex:1;border:0;background:none;padding:12px 4px;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
-.ptabs button.on{color:var(--red);border-color:var(--red)}
+.ptabs button{flex:1;border:0;background:none;padding:12px 4px;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer;transition:color .25s}
+.ptabs button.on{color:var(--red)}
+.ptabs .pind{position:absolute;left:0;bottom:-1px;height:3px;width:50%;background:var(--red);border-radius:2px;transition:transform .3s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.ptabs.drag .pind{transition:none}
+#ptc{will-change:transform;touch-action:pan-y}#ptc.anim{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease}
 .rate{display:flex;align-items:baseline;gap:12px;margin:14px 0 6px}.rate b{font-size:30px}
 .sbx{background:var(--box);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
 .sbx .t{color:var(--sub);font-size:13px}.sbx .v{font-size:20px;font-weight:800}
@@ -791,6 +794,7 @@ function vMore() {
 
 
 // ============ カードの詳しい画面（DMMマイカのように右から出る） ============
+const PTABS = [["rate", "相場"], ["info", "カード情報"]];
 let PG = null;   // {u: 見ている在庫, tab, period, off: 消した線, rel: 一覧から引いた関連カード}
 const SRC_COL = {"スニダン": "#e8383d", "Yahoo!フリマ": "#2f6fd6", "ポケカチャート": "#2f8f62", "ワンピカ相場": "#2f8f62", "メルカリ": "#f08c00", "買取価格": "#8a8f99", "PSA10": "#7b3cff"};
 const numKey = i => kata((i.category || "ポケモン") === "ポケモン" ? i.card_number : i.card_code);
@@ -939,8 +943,8 @@ function renderPage() {
       <div class="bigqty"><button data-pq="-1" aria-label="1つ減らす">${ic("minus")}</button><span>${int(i.quantity, 1)}<small>${unit}</small></span><button data-pq="1" aria-label="1つ増やす">${ic("plus")}</button></div>`}
     <div class="pbtns">${sold ? `<button class="btn" data-act="edit" data-u="${i.uid}">${ic("edit")}編集</button><button class="btn danger" data-act="del" data-u="${i.uid}">${ic("trash")}削除</button>`
       : `<button class="btn primary" data-act="sell" data-u="${i.uid}">${ic("sell")}売れた</button><button class="btn" data-act="edit" data-u="${i.uid}">${ic("edit")}編集</button>`}</div>
-    <div class="ptabs">${[["rate", "相場"], ["info", "カード情報"]].map(([k, t]) => `<button class="${PG.tab === k ? "on" : ""}" data-ptab="${k}">${t}</button>`).join("")}</div>
-    ${PG.tab === "info" ? infoTab : rateTab}
+    <div class="ptabs" id="ptabs">${PTABS.map(([k, t]) => `<button class="${PG.tab === k ? "on" : ""}" data-ptab="${k}">${t}</button>`).join("")}<span class="pind" id="pind" style="transform:translateX(${PTABS.findIndex(x => x[0] === PG.tab) * 100}%)"></span></div>
+    <div id="ptc">${PG.tab === "info" ? infoTab : rateTab}</div>
     ${relHtml}</div>`;
 }
 async function loadRelated() {   // カード一覧から、同じ名前のカードと同じ弾のカードを引く
@@ -961,6 +965,24 @@ async function loadRelated() {   // カード一覧から、同じ名前のカ�
   if (PG !== p) return;
   p.rel = {me, same, set: set.filter(c => !isMe(c)).slice(0, 15)};
   renderPage();
+}
+function pageTab(next, fromDx) {   // 相場⇔カード情報：横にすべらせて切り替える
+  if (!PG || next === PG.tab) return;
+  const a = PTABS.findIndex(x => x[0] === PG.tab), b = PTABS.findIndex(x => x[0] === next), dir = Math.sign(b - a) || 1;
+  const c = $("#ptc"), ind = $("#pind");
+  if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) { PG.tab = next; return renderPage(); }
+  if (ind) { $("#ptabs").classList.remove("drag"); ind.style.transform = `translateX(${b * 100}%)`; }
+  document.querySelectorAll("#ptabs button").forEach(x => x.classList.toggle("on", x.dataset.ptab === next));
+  c.classList.add("anim"); c.style.transform = `translate3d(${-dir * 100}%,0,0)`; c.style.opacity = 0;
+  setTimeout(() => {
+    const pg = $("#page"), top = pg.scrollTop, tabsTop = $("#ptabs").offsetTop;
+    PG.tab = next; renderPage();
+    const c2 = $("#ptc"); if (!c2) return;
+    if (top > tabsTop) pg.scrollTop = Math.min(top, $("#ptabs").offsetTop);   // 下まで見ていたら、タブのところから見せる
+    c2.style.transform = `translate3d(${dir * 35}%,0,0)`; c2.style.opacity = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => { c2.classList.add("anim"); c2.style.transform = "translate3d(0,0,0)"; c2.style.opacity = 1; }));
+    setTimeout(() => { c2.classList.remove("anim"); c2.style.transform = ""; c2.style.opacity = ""; }, 320);
+  }, fromDx ? 160 : 200);
 }
 async function pageQty(d) {
   if (!PG) return; await changeQty(PG.u, d); renderPage();
@@ -1268,7 +1290,7 @@ document.addEventListener("click", e => {
   if (t.dataset.pc) return pickCard(+t.dataset.pc);
   if (t.id === "pg-back") return closePage();
   if (t.dataset.pu) { PG.tab = PG.tab; const keep = PG.tab; openPage(t.dataset.pu); PG.tab = keep; return renderPage(); }
-  if (t.dataset.ptab) { PG.tab = t.dataset.ptab; return renderPage(); }
+  if (t.dataset.ptab) return pageTab(t.dataset.ptab);
   if (t.dataset.pp != null && PG) { PG.period = int(t.dataset.pp); return renderPage(); }
   if (t.dataset.ser && PG) { PG.off[t.dataset.ser] = !PG.off[t.dataset.ser]; return renderPage(); }
   if (t.dataset.pq) return pageQty(int(t.dataset.pq));
@@ -1324,8 +1346,28 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet"
 }
 // 詳しい画面：左のはしから右へなでると戻る（iPhoneのホーム画面アプリには戻る操作が無いため）
 {
-  const pg = $("#page"); let x0 = 0, y0 = 0, dx = 0, on = false;
-  pg.addEventListener("touchstart", e => { const t = e.touches[0]; on = t.clientX < 36 && !e.target.closest(".chart, .hs"); x0 = t.clientX; y0 = t.clientY; dx = 0; }, {passive: true});
+  const pg = $("#page"); let x0 = 0, y0 = 0, dx = 0, on = false, sw = null, st = 0;   // sw: タブを横にすべらせ中（null=未定, "x", "no"）
+  pg.addEventListener("touchstart", e => { const t = e.touches[0]; on = t.clientX < 36 && !e.target.closest(".chart, .hs"); x0 = t.clientX; y0 = t.clientY; dx = 0; st = Date.now();
+    sw = !on && e.target.closest("#ptc") && !e.target.closest(".chart, .hs, .schips, .periods, input, select") ? null : "no"; }, {passive: true});
+  pg.addEventListener("touchmove", e => {
+    if (on || sw === "no" || !PG) return;
+    const t = e.touches[0], x = t.clientX - x0, y = t.clientY - y0;
+    if (sw === null) { if (Math.abs(x) < 10 && Math.abs(y) < 10) return; sw = Math.abs(x) > Math.abs(y) * 1.4 ? "x" : "no"; if (sw === "no") return; }
+    const i = PTABS.findIndex(k => k[0] === PG.tab), w = pg.clientWidth;
+    dx = x; if ((i === 0 && dx > 0) || (i === PTABS.length - 1 && dx < 0)) dx = dx / 3;   // 端では少しだけ動く
+    const c = $("#ptc"), ind = $("#pind"); if (c) c.style.transform = `translate3d(${dx}px,0,0)`;
+    if (ind) { $("#ptabs").classList.add("drag"); ind.style.transform = `translateX(${Math.max(0, Math.min(PTABS.length - 1, i - dx / w)) * 100}%)`; }
+  }, {passive: true});
+  pg.addEventListener("touchend", () => {
+    if (on || sw !== "x" || !PG) { if (!on) sw = null; return; }
+    sw = null;
+    const i = PTABS.findIndex(k => k[0] === PG.tab), w = pg.clientWidth, fast = Math.abs(dx) / Math.max(1, Date.now() - st) > .45;
+    const j = i + (dx < 0 ? 1 : -1);
+    if ((Math.abs(dx) > w * .22 || (fast && Math.abs(dx) > 30)) && j >= 0 && j < PTABS.length) return pageTab(PTABS[j][0], dx);
+    const c = $("#ptc"), ind = $("#pind"); $("#ptabs").classList.remove("drag");
+    if (ind) ind.style.transform = `translateX(${i * 100}%)`;
+    if (c) { c.classList.add("anim"); c.style.transform = "translate3d(0,0,0)"; setTimeout(() => { c.classList.remove("anim"); c.style.transform = ""; }, 300); }
+  });
   pg.addEventListener("touchmove", e => { if (!on) return; const t = e.touches[0]; dx = t.clientX - x0;
     if (Math.abs(t.clientY - y0) > Math.abs(dx)) { on = false; pg.style.transform = ""; return; }
     if (dx > 0) { pg.style.transition = "none"; pg.style.transform = `translate3d(${dx}px,0,0)`; } }, {passive: true});
