@@ -171,6 +171,70 @@ async (queries) => {
 """
 
 
+# BOX：みんなが登録しているBOXのうち一覧に無いもの（スターターセットなど）を名前で探して足す
+_JS_SEARCH_BOX = r"""
+async (queries) => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const out = [];
+  for (const q of queries) {
+    try {
+      const h = await (await fetch('/search?keywords=' + encodeURIComponent(q))).text();
+      const ids = [...new Set([...h.matchAll(/apparels\/(\d+)/g)].map(m => m[1]))].slice(0, 10);
+      for (const id of ids) {
+        const x = await fetch('/v1/apparels/' + id); if (x.status !== 200) continue;
+        const a = await x.json();
+        out.push([q, a.id, a.productNumber || "", a.localizedName || a.name || "", (a.primaryMedia && a.primaryMedia.imageUrl) || ""]);
+        await sleep(120);
+      }
+    } catch (e) {}
+    await sleep(250);
+  }
+  return out;
+}
+"""
+
+_BOX_ALIAS = [("30周年", "30th"), ("セレブレーション", "celebration"), ("ヒロインズ", "heroines"), ("エディション", "edition"),
+              ("ボリューム", "vol"), ("スペシャル", "special"), ("デッキ", "deck"), ("セット", "set")]
+_BOX_PREFIX = re.compile(r"^(ポケモンカードゲーム|ワンピースカードゲーム|遊戯王OCG\s*デュエルモンスターズ|遊戯王OCG|遊戯王)\s*")
+
+
+def box_key(s):
+    t = to_kata(unicodedata.normalize("NFKC", str(s or ""))).lower()
+    for a, b in _BOX_ALIAS:
+        t = t.replace(a, b)
+    return re.sub(r"[\s・\-‐－_/()（）\[\]【】「」『』:：,，.!！☆★&＆]", "", t)
+
+
+def pick_box(query, genre, results):
+    """名前で探した結果から、そのBOXらしい1件を選んで一覧の行にする（無ければ None）"""
+    import difflib
+    qk = box_key(query)
+    best, best_row = 0.0, None
+    for _q, aid, pn, name, img in results:
+        name = (name or "").strip()
+        if not name or _SINGLE.match(name) or _FOREIGN.search(name) or re.search(r"カートン|ケース|\d+パックセット", name):
+            continue
+        g = genre_of(pn, name) or ("ポケモン" if name.startswith("ポケモンカード") else None)
+        if genre == "その他":
+            if g:
+                continue
+            g = "その他"
+        elif g != genre:
+            continue
+        fk = box_key(name)
+        score = difflib.SequenceMatcher(None, qk, fk).ratio()
+        if len(qk) >= 5 and qk in fk:
+            score = max(score, 0.9)
+        if score > best:
+            sm = re.search(r"[「『]([^」』]+)[」』]", name)
+            set_name = sm.group(1) if sm else re.sub(r"\s*(BOX|Box|ボックス)\s*$", "", _BOX_PREFIX.sub("", name)).strip()
+            img = img if str(img).startswith("https://cdn.snkrdunk.com/") else ""
+            best, best_row = score, {"id": int(aid), "genre": g, "kind": "BOX", "name": name, "rarity": "", "set_code": "",
+                                     "number": "", "full_name": name, "set_name": set_name, "group_id": 0, "image_url": img,
+                                     "search": search_text(name)}
+    return best_row if best >= 0.5 else None
+
+
 def main():
     from playwright.sync_api import sync_playwright
     t0 = time.time()
@@ -253,6 +317,24 @@ def main():
                         rows[aid] = row
                         found += 1
             print(f"一覧に無かったカード {len(missing)}件を名前で探して、{found}枚を足しました")
+        try:
+            bmiss = api("boxes_missing").get("missing") or []
+        except Exception:
+            bmiss = []
+        if bmiss:
+            found = 0
+            for k in range(0, len(bmiss), 10):
+                part = bmiss[k:k + 10]
+                try:
+                    res = page.evaluate(_JS_SEARCH_BOX, [m["name"] for m in part])
+                except Exception:
+                    continue
+                for m in part:
+                    row = pick_box(m["name"], m.get("genre") or "ポケモン", [r for r in res if r[0] == m["name"]])
+                    if row and row["id"] not in rows:
+                        rows[row["id"]] = row
+                        found += 1
+            print(f"一覧に無かったBOX {len(bmiss)}件を名前で探して、{found}件を足しました")
         b.close()
     flush(force=True)
     print(f"完了: まとめ {n_groups}件を読み、カード {len(seen)}件を一覧に入れました（{int(time.time() - t0)}秒）")

@@ -310,25 +310,43 @@ async function loadImages() {
   const numOf = i => (i.category || "ポケモン") === "ポケモン" ? String(i.card_number || "").normalize("NFKC").trim()
     : String(i.card_code || "").normalize("NFKC").trim().toUpperCase().replace(/^([A-Z]+)-(\d)/, "$1$2");
   const setN = s => kat(s).replace(/α/g, "a");
-  const nums = [...new Set(singles.map(numOf).filter(n => n.length >= 3))];
+  // プロモの書き方のゆれ：「232/SV-P」→ 番号 232・弾 SV-P
+  const promo = i => { const m = numOf(i).match(/^(\d+)\/([A-Za-z][A-Za-z0-9-]*)$/); return m ? {n: m[1], s: m[2]} : null; };
+  const nums = [...new Set(singles.flatMap(i => [numOf(i), promo(i) && promo(i).n]).filter(n => n && n.length >= 3))];
   const cands = [];
   for (const part of chunk(nums, 40)) cands.push(...await q(`select=id,genre,name,set_code,number,image_url&kind=eq.${encodeURIComponent("シングル")}&number=in.(${part.map(n => '"' + encodeURIComponent(n) + '"').join(",")})&order=group_id.desc&limit=2000`));
   for (const i of singles) {
     const n = numOf(i).toUpperCase(), nm = kat(i.name), sc = setN(i.card_code);
     const same = cands.filter(c => c.image_url && c.number.toUpperCase() === n && kat(c.name) === nm);
     // 弾まで合うものを優先。弾の書き方が独自（例：PN136103）で合わなければ、名前と番号だけで決める
-    const hit = same.find(c => (i.category || "ポケモン") !== "ポケモン" || !sc || setN(c.set_code) === sc) || same[0];
+    let hit = same.find(c => (i.category || "ポケモン") !== "ポケモン" || !sc || setN(c.set_code) === sc) || same[0];
+    const pr = promo(i);
+    if (!hit && pr) hit = cands.find(c => c.image_url && c.number.toUpperCase() === pr.n && kat(c.name) === nm && setN(c.set_code) === setN(pr.s));
     if (hit) out[i.uid] = hit.image_url;
   }
   // 3) BOX：弾の名前が商品名に入っているもの
   const boxes = items.filter(i => !out[i.uid] && (i.kind || "BOX") === "BOX");
   if (boxes.length) {
-    const bl = await q(`select=id,genre,set_name,full_name,image_url&kind=eq.BOX&order=group_id.desc&limit=1000`);
+    const bl = (await q(`select=id,genre,set_name,full_name,image_url&kind=eq.BOX&order=group_id.desc&limit=3000`)).filter(c => c.image_url);
+    // 英語とカタカナの書き方のゆれもそろえる（30周年セレブレーション＝30th CELEBRATION など）
+    const ALIAS = [[/30周年/g, "30th"], [/セレブレーション/g, "celebration"], [/ヒロインズ/g, "heroines"], [/エディション/g, "edition"],
+      [/ボリューム/g, "vol"], [/スペシャル/g, "special"], [/デッキ/g, "deck"], [/セット/g, "set"]];
+    const bk = s => { let t = String(s || "").normalize("NFKC").replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).toLowerCase();
+      for (const [re, to] of ALIAS) t = t.replace(re, to); return t.replace(/[\s・\-‐－_/()（）\[\]【】「」『』:：,，.!！☆★&＆]/g, ""); };
+    const dice = (a, b) => { if (a.length < 2 || b.length < 2) return 0; const m = new Map(); let n = 0;
+      for (let k = 0; k < a.length - 1; k++) { const g = a.slice(k, k + 2); m.set(g, (m.get(g) || 0) + 1); }
+      for (let k = 0; k < b.length - 1; k++) { const g = b.slice(k, k + 2); if (m.get(g) > 0) { m.set(g, m.get(g) - 1); n++; } }
+      return 2 * n / (a.length + b.length - 2); };
     for (const i of boxes) {
-      const nm = kat(i.name);
-      const hit = bl.find(c => c.image_url && c.set_name && (i.category || "ポケモン") === c.genre && kat(c.set_name).length >= 3
-        && (nm.includes(kat(c.set_name)) || kat(c.set_name).includes(nm)));
-      if (hit) out[i.uid] = hit.image_url;
+      const g = i.category || "ポケモン", nm = bk(i.name);
+      if (nm.length < 3) continue;
+      const mine = bl.filter(c => c.genre === g).map(c => ({c, s: bk(c.set_name), f: bk(c.full_name)}));
+      // 1) 名前がぴったり 2) 弾の名前が商品名に入っている（長いものほど優先） 3) 商品名がスニダンの名前に入っている 4) ほとんど同じ名前
+      const hit = mine.find(x => x.s === nm)
+        || mine.filter(x => x.s.length >= 3 && nm.includes(x.s)).sort((a, b) => b.s.length - a.s.length)[0]
+        || mine.find(x => x.s.length >= 3 && x.s.includes(nm)) || (nm.length >= 5 && mine.find(x => x.f.includes(nm)))
+        || mine.map(x => ({...x, d: Math.max(dice(nm, x.s), dice(nm, x.f))})).filter(x => x.d >= 0.6).sort((a, b) => b.d - a.d)[0];
+      if (hit) out[i.uid] = hit.c.image_url;
     }
   }
   const changed = JSON.stringify(out) !== JSON.stringify(IMG);
