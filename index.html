@@ -1226,7 +1226,7 @@ function goTab(next, dir) {   // dir: 1=左へスライド（右のタブへ） 
 // ============ ホーム画面に追加（パソコン版の「スマホに入れる」のQRコードから開いたとき） ============
 let installEvt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });   // Android（Chrome）
-try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}); } catch (e) {}
 function isStandalone() { return navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; }
 function showInstall(force) {
   if (isStandalone()) return;
