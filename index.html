@@ -158,7 +158,59 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 .pick .pr{display:flex;gap:10px;align-items:center}.pick .pr img{width:40px;height:56px;object-fit:contain;flex:none;border-radius:4px;background:#f3f3f5}
 .spin{display:inline-block;width:18px;height:18px;border:2px solid #ccc;border-top-color:var(--red);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.sheet,.sheet.open,.sheet-bg,#view.anim,.tabs .ind{transition:none}.spin{animation:none}}
+
+/* カードの詳しい画面（DMMマイカのように、右から出る1枚の画面） */
+.page{position:fixed;inset:0;z-index:18;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+ transform:translate3d(100%,0,0);transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s linear .32s;visibility:hidden;max-width:640px;margin:0 auto}
+.page.open{transform:translate3d(0,0,0);visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.phead{position:sticky;top:0;z-index:3;background:#fff;padding:calc(var(--safe-t) + 6px) 8px 6px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;box-shadow:0 1px 0 var(--line)}
+.phead button{width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1;color:#333;cursor:pointer}
+.phead .pt{text-align:center;font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmini{position:sticky;top:calc(var(--safe-t) + 56px);z-index:2;background:#fff;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 16px;
+ box-shadow:0 2px 6px rgba(0,0,0,.06);transform:translateY(-120%);opacity:0;transition:transform .2s,opacity .2s;pointer-events:none;margin-bottom:-62px}
+.pmini.show{transform:none;opacity:1}
+.pmini img,.pmini .ph0{width:44px;height:60px;object-fit:contain;border-radius:4px;background:#f3f3f5}
+.pmini .n{font-weight:700;font-size:14.5px;line-height:1.3}.pmini .s{color:var(--sub);font-size:12.5px}.pmini .v{font-weight:800;font-size:16px;text-align:right}
+.hero{display:flex;justify-content:center;padding:16px 0 6px}
+.hero img{max-width:64%;max-height:46vh;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);display:block}
+.hero.box img{max-width:80%;box-shadow:none;border-radius:6px}
+.hero .ph0{width:58%;aspect-ratio:63/88;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;padding:14px;color:#fff;font-weight:900;font-size:22px}
+.cond{display:flex;justify-content:center;margin:10px 0 2px}
+.cond>div{display:inline-flex;background:#ececee;border-radius:999px;padding:4px;gap:2px}
+.cond button{border:0;background:none;padding:7px 20px;border-radius:999px;font-weight:700;font-size:15px;color:#777;cursor:pointer}
+.cond button.on{background:var(--red);color:#fff}
+.reg{text-align:center;color:#555;font-size:14.5px;margin-top:8px}
+.bigqty{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:8px 0}
+.bigqty button{height:52px;border:0;border-radius:999px;background:var(--red);color:#fff;font-size:30px;cursor:pointer;box-shadow:0 3px 8px rgba(232,56,61,.3)}
+.bigqty span{font-size:34px;font-weight:600;min-width:3em;text-align:center}.bigqty small{font-size:16px;margin-left:2px}
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pbtns .btn{margin-top:6px}
+.ptabs{display:flex;border-bottom:1px solid var(--line);margin:18px -16px 0;position:sticky;top:calc(var(--safe-t) + 56px);background:#fff;z-index:1}
+.ptabs button{flex:1;border:0;background:none;padding:12px 4px;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+.ptabs button.on{color:var(--red);border-color:var(--red)}
+.rate{display:flex;align-items:baseline;gap:12px;margin:14px 0 6px}.rate b{font-size:30px}
+.sbx{background:var(--box);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.sbx .t{color:var(--sub);font-size:13px}.sbx .v{font-size:20px;font-weight:800}
+.srcs{margin:10px 0}.srcs a,.srcs div{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;font-size:15px}
+.srcs .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.schips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.schips button{border:2px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13.5px;cursor:pointer}
+.schips button.off{border-color:#ccc;color:#aaa}
+.schips button::before{content:"●";margin-right:5px}
+.periods.sm button{height:32px;font-size:13.5px}
+.tip.multi{white-space:pre;line-height:1.5;text-align:left}
+.rel{background:#f1f1f3;margin:18px -16px 0;padding:14px 0 18px}
+.rel h3{margin:0 16px 10px;font-size:16px}
+.hs{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.rc{flex:none;width:136px;background:#fff;border-radius:12px;padding:8px;scroll-snap-align:start;display:flex;flex-direction:column}
+.rc img{width:100%;aspect-ratio:63/88;object-fit:contain;border-radius:6px;background:#f3f3f5}
+.rc .n{font-weight:700;font-size:14px;margin-top:6px;line-height:1.3}.rc .s{color:var(--sub);font-size:12px;line-height:1.4}
+.rc .have{color:var(--red);font-size:12.5px;font-weight:700}
+.rc button{margin-top:auto;height:32px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.rc>div{margin-bottom:6px}
+.mine{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.mine .hc{grid-template-columns:72px 1fr auto;border:1px solid var(--line)}
+.mine .hc img{width:72px;aspect-ratio:63/88;object-fit:contain;border-radius:6px;background:#f3f3f5}
+@media (prefers-reduced-motion:reduce){.page,.page.open,.sheet,.sheet.open,.sheet-bg,#view.anim,.tabs .ind{transition:none}.spin{animation:none}}
 </style>
 </head>
 <body>
@@ -198,6 +250,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 <button class="fab hide" id="fab" aria-label="追加する">＋</button>
 <div class="sheet-bg" id="sbg"></div>
 <div class="sheet" id="sheet"><div class="shead" id="shead"><div class="grab"></div><button class="sx" id="b-sx" aria-label="閉じる">✕</button></div><div id="sbody"></div></div>
+<div class="page" id="page"><div class="phead"><button id="pg-back" aria-label="戻る">‹</button><div class="pt" id="pg-title"></div><span></span></div><div id="pbody"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -517,12 +570,14 @@ function lineChart(pts, id) {   // pts: [{d, v}] → SVG の折れ線（DMMマ�
     <line class="cur" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#e8383d" stroke-width="1.5" opacity="0"/></svg><div class="tip hide"></div></div>`;
 }
 function chartTouch(el, clientX) {   // グラフを指でなぞると、その日の金額を出す
-  const pts = el._pts ||= JSON.parse(el.dataset.pts), g = el._geo ||= JSON.parse(el.dataset.geo), r = el.getBoundingClientRect();
+  const multi = el.dataset.multi ? (el._tips ||= JSON.parse(el.dataset.multi)) : null;
+  const pts = multi ? multi : (el._pts ||= JSON.parse(el.dataset.pts)), g = el._geo ||= JSON.parse(el.dataset.geo), r = el.getBoundingClientRect();
   const sx = (clientX - r.left) / r.width * g.W, i = Math.max(0, Math.min(g.n - 1, Math.round((sx - g.L) / ((g.W - g.L - g.R) || 1) * (g.n - 1))));
   const px = g.L + (g.n > 1 ? (g.W - g.L - g.R) * i / (g.n - 1) : (g.W - g.L - g.R) / 2);
   const cur = el.querySelector(".cur"); cur.setAttribute("x1", px); cur.setAttribute("x2", px); cur.setAttribute("opacity", 1);
   const tip = el.querySelector(".tip"); tip.classList.remove("hide"); tip.style.left = (px / g.W * 100) + "%";
-  tip.textContent = `${pts[i][0].replace(/-/g, "/")}　${money(pts[i][1])}円`;
+  tip.textContent = multi ? multi[i] : `${pts[i][0].replace(/-/g, "/")}　${money(pts[i][1])}円`;
+  if (multi) { const w = tip.offsetWidth / r.width * 100, at = px / g.W * 100; tip.style.left = Math.min(Math.max(at, w / 2), 100 - w / 2) + "%"; }
 }
 function thumb(i) {   // カードの写真（無ければジャンルの色の札）
   if (IMG[i.uid]) return `<div class="thumb photo${(i.kind || "BOX") === "シングル" ? " full" : ""}">${imgTag(i, "ph")}</div>`;
@@ -534,6 +589,7 @@ function render() {
   $("#fab").classList.toggle("hide", view !== "cards" && view !== "exp");
   $("#view").innerHTML = ({port: vPort, cards: vCards, hist: vHist, exp: vExp, more: vMore})[view]();
   moveInd();
+  if (PG) { $("#fab").classList.add("hide"); renderPage(); }
 }
 const EYE = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5C5 5 1 12 1 12s4 7 11 7 11-7 11-7-4-7-11-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>`;
 const EYE_OFF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c7 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6C3.6 8.3 2 12 2 12s3 6 10 6a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
@@ -703,13 +759,194 @@ function vMore() {
     <button class="btn" id="b-out">ログアウト</button></div>`;
 }
 
+
+// ============ カードの詳しい画面（DMMマイカのように右から出る） ============
+let PG = null;   // {u: 見ている在庫, tab, period, off: 消した線, rel: 一覧から引いた関連カード}
+const SRC_COL = {"スニダン": "#e8383d", "Yahoo!フリマ": "#2f6fd6", "ポケカチャート": "#2f8f62", "ワンピカ相場": "#2f8f62", "メルカリ": "#f08c00", "買取価格": "#8a8f99", "PSA10": "#7b3cff"};
+const numKey = i => kata((i.category || "ポケモン") === "ポケモン" ? i.card_number : i.card_code);
+const sameCard = (a, b) => (a.kind || "BOX") === (b.kind || "BOX") && (a.category || "ポケモン") === (b.category || "ポケモン")
+  && kata(a.name) === kata(b.name) && numKey(a) === numKey(b);
+function srcDaily(u) {   // 在庫ごと・サイトごとの 日付→その日の値（中央値）
+  const tmp = {};
+  for (const r of S.ph) { if (r.item_uid !== u || !r.price) continue;
+    const d = String(r.fetched_at || "").slice(0, 10); if (d.length !== 10) continue;
+    (((tmp[r.source || "その他"] ||= {})[d]) ||= []).push(int(r.price)); }
+  const out = {}; for (const s in tmp) { out[s] = {}; for (const d in tmp[s]) out[s][d] = median(tmp[s][d]); }
+  return out;
+}
+function openPage(u) {
+  if (!S.items.find(x => x.uid === u)) return;
+  const was = PG && PG.u;
+  PG = {u, tab: "rate", period: 30, off: {}, rel: PG && PG.rel && was && sameCard(S.items.find(x => x.uid === was) || {}, S.items.find(x => x.uid === u)) ? PG.rel : null};
+  renderPage(); $("#page").scrollTop = 0;
+  if (!$("#page").classList.contains("open")) {
+    requestAnimationFrame(() => requestAnimationFrame(() => $("#page").classList.add("open")));
+    try { history.pushState({page: 1}, ""); } catch (e) {}
+  }
+  $("#fab").classList.add("hide");
+  loadRelated();
+}
+function closePage(fromPop) {
+  if (!PG) return;
+  PG = null; $("#page").classList.remove("open");
+  if (!fromPop) { try { if (history.state && history.state.page) history.back(); } catch (e) {} }
+  render();
+}
+window.addEventListener("popstate", () => { if ($("#sheet").classList.contains("open")) closeSheet(); if (PG) closePage(true); });
+function multiChart(series, id) {   // series: [{name, col, pts: {日付: 値}}] → 線が何本もあるグラフ（なぞると全部の値が出る）
+  const days = [...new Set(series.flatMap(s => Object.keys(s.pts)))].sort();
+  if (!days.length) return `<div class="empty">相場の記録がたまると、グラフが表示されます</div>`;
+  // PSA10 のように値段がずっと高い線は、右の目盛りで描く（DMMマイカと同じ）
+  const right = series.filter(s => s.right), left = series.filter(s => !s.right);
+  const W = 340, H = 200, L = 54, R = right.length && left.length ? 50 : 8, T = 12, B = 34, n = days.length;
+  const scale = list => { const all = list.flatMap(s => Object.values(s.pts)); if (!all.length) return null;
+    let lo = Math.min(...all), hi = Math.max(...all);
+    const pad = Math.max((hi - lo) * .12, hi * .05, 100); lo = Math.max(0, lo - pad); hi = hi + pad;
+    const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4 || 1))), nice = [1, 2, 5, 10].map(k => k * step).find(s => (hi - lo) / s <= 5) || step * 10;
+    return {lo: Math.floor(lo / nice) * nice, hi: Math.ceil(hi / nice) * nice, nice}; };
+  const sL = scale(left.length ? left : right), sR = left.length && right.length ? scale(right) : sL;
+  const x = k => L + (n > 1 ? (W - L - R) * k / (n - 1) : (W - L - R) / 2);
+  const yy = (v, s) => T + (H - T - B) * (1 - (v - s.lo) / ((s.hi - s.lo) || 1)), y = v => yy(v, sL);
+  const lab = t => hideMoney ? "" : (t >= 10000 ? (t / 10000) + "万" : t.toLocaleString());
+  let g = "";
+  for (let t = sL.lo; t <= sL.hi + 1e-6; t += sL.nice) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e3e4e8"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#555">${lab(t)}</text>`;
+  if (sR !== sL) for (let t = sR.lo; t <= sR.hi + 1e-6; t += sR.nice) g += `<text x="${W - R + 6}" y="${yy(t, sR) + 4}" font-size="11" fill="${right[0].col}">${lab(t)}</text>`;
+  const every = Math.max(1, Math.ceil(n / 4)); let xl = "";
+  for (let k = 0; k < n; k += every) xl += `<text x="${x(k)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#555">${+days[k].slice(5, 7)}/${+days[k].slice(8)}</text>`;
+  let lines = "";
+  const rows = days.map(d => [d.replace(/-/g, "/")]);
+  for (const s of series) {
+    let path = "", last = null;
+    days.forEach((d, k) => { let v = s.pts[d]; if (v == null) v = last; else last = v;   // 記録が無い日は、前の日の値のまま
+      rows[k].push(v == null ? null : [s.name, v]);
+      if (v != null) path += `${path ? "L" : "M"}${x(k).toFixed(1)},${yy(v, s.right ? sR : sL).toFixed(1)}`; });
+    lines += `<path d="${path}" fill="none" stroke="${s.col}" stroke-width="2.6" ${s.name === "買取価格" ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    if (n === 1 && last != null) lines += `<circle cx="${x(0)}" cy="${yy(last, s.right ? sR : sL)}" r="4" fill="${s.col}"/>`;
+  }
+  const tips = rows.map(r => r[0] + r.slice(1).filter(Boolean).map(([nm, v]) => `\n${nm}　${money(v)}円`).join(""));
+  return `<div class="chart" id="${id}" data-multi='${esc(JSON.stringify(tips))}' data-geo='${JSON.stringify({W, L, R, n})}'>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:200px">${g}${xl}${lines}
+    <line class="cur" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#444" stroke-width="1.2" opacity="0"/></svg><div class="tip multi hide"></div></div>`;
+}
+function renderPage() {
+  if (!PG) return;
+  const i = S.items.find(x => x.uid === PG.u); if (!i) return closePage();
+  const box = (i.kind || "BOX") === "BOX", unit = box ? "個" : "枚";
+  const group = S.items.filter(x => sameCard(x, i)), held = group.filter(x => x.status === "保有中");
+  const sold = i.status === "売却済", c = changes()[i.uid];
+  $("#pg-title").textContent = i.name || "(名前なし)";
+  const img = IMG[i.uid] ? `<img src="${esc(IMG[i.uid])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`
+    : `<div class="ph0" style="background:linear-gradient(160deg,${GCOL[i.category || "ポケモン"] || "#6b7280"},#0003)"><span style="font-size:13px">${esc(i.category || "")}</span><span>${esc(i.name || "")}</span><span style="font-size:13px">${esc(i.card_code || "")} ${esc(i.card_number || "")}</span></div>`;
+  const conds = [...new Map(held.map(x => [x.condition || "", x])).values()];
+  const sub = [i.rarity, box ? "" : [i.card_code, i.card_number].filter(Boolean).join(" ")].filter(Boolean).join("・");
+  // ---- 相場 ----
+  const sd = srcDaily(i.uid);
+  if (!sold && i.market_price) { /* 今の相場（サイトの中央値）も今日の値として足す */ }
+  const psa = !box && i.condition !== "PSA10" ? held.find(x => x.condition === "PSA10") : null;
+  const since = PG.period ? new Date(Date.now() - PG.period * 864e5).toISOString().slice(0, 10) : "";
+  const cut = o => { const r = {}; for (const d in o) if (d >= since) r[d] = o[d]; return r; };
+  let series = Object.keys(sd).sort((a, b) => (a === "買取価格") - (b === "買取価格")).map(s => ({name: s, col: SRC_COL[s] || "#555", pts: cut(sd[s])}));
+  if (psa) series.push({name: "PSA10", col: SRC_COL.PSA10, right: true, pts: cut(dailyPrices()[psa.uid] || {})});
+  series = series.filter(s => Object.keys(s.pts).length);
+  const shown = series.filter(s => !PG.off[s.name]);
+  const latest = {}; for (const s in sd) { const ds = Object.keys(sd[s]).sort(); if (ds.length) latest[s] = [ds[ds.length - 1], sd[s][ds[ds.length - 1]]]; }
+  const lastDay = Object.values(latest).filter((v, k) => Object.keys(latest)[k] !== "買取価格").map(v => v[0]).sort().pop();
+  const todayVals = Object.entries(latest).filter(([s, v]) => s !== "買取価格" && v[0] === lastDay).map(([, v]) => v[1]);
+  const st = todayVals.length ? {hi: Math.max(...todayVals), lo: Math.min(...todayVals), av: Math.round(todayVals.reduce((a, b) => a + b, 0) / todayVals.length), md: median(todayVals)} : null;
+  const links = {"スニダン": i.snkr_id ? "https://snkrdunk.com/apparels/" + encodeURIComponent(i.snkr_id) : ""};
+  const rateTab = `
+    <div class="rate"><b>${i.market_price ? money(int(i.market_price)) + "円" : "相場未取得"}</b>
+      ${c && c.diff ? `<span class="${sign(c.diff)}" style="font-weight:700">${c.diff > 0 ? "▲" : "▼"} ${hideMoney ? "" : Math.abs(c.diff).toLocaleString() + "円"}（${c.pct >= 0 ? "+" : ""}${c.pct.toFixed(1)}%）</span>` : ""}</div>
+    <div class="note" style="margin:0 0 10px">相場の更新：${esc(String(i.market_updated_at || "まだ").slice(0, 16))}</div>
+    ${st ? `<div class="sbx"><div><div class="t">最新の最高</div><div class="v">${yen(st.hi)}</div></div><div><div class="t">最新の最低</div><div class="v">${yen(st.lo)}</div></div>
+      <div><div class="t">最新の平均</div><div class="v">${yen(st.av)}</div></div><div><div class="t">最新の中央値</div><div class="v">${yen(st.md)}</div></div></div>` : ""}
+    <div class="srcs">${Object.entries(latest).map(([s, v]) => { const inner = `<span><span class="dot" style="background:${SRC_COL[s] || "#555"}"></span>${esc(s)}</span><span>${yen(v[1])} <small style="color:var(--sub)">${+v[0].slice(5, 7)}/${+v[0].slice(8)}</small>${links[s] ? " ›" : ""}</span>`;
+      return links[s] ? `<a href="${esc(links[s])}" target="_blank" rel="noopener">${inner}</a>` : `<div>${inner}</div>`; }).join("")}
+      ${psa ? `<div><span><span class="dot" style="background:${SRC_COL.PSA10}"></span>PSA10（持っている分の相場）</span><span>${yen(psa.market_price ? int(psa.market_price) : null)}</span></div>` : ""}</div>
+    ${series.length ? `<div class="schips">${series.map(s => `<button class="${PG.off[s.name] ? "off" : ""}" style="--c:${s.col}" data-ser="${esc(s.name)}">${esc(s.name)}</button>`).join("")}</div>
+      ${multiChart(shown, "ch-page")}` : `<div class="empty">相場の記録がまだありません</div>`}
+    <div class="periods sm">${[["全期間", 0], ["90日", 90], ["30日", 30], ["7日", 7]].map(([t, d]) => `<button class="${PG.period === d ? "on" : ""}" data-pp="${d}">${t}</button>`).join("")}</div>`;
+  // ---- カード情報 ----
+  const cat = PG.rel && PG.rel.me;
+  const un = unreal(i), r = real(i);
+  const infoTab = `<div class="kv" style="margin-top:14px">
+    ${box ? "" : `<div>カード番号</div><div>${esc([i.card_code, i.card_number].filter(Boolean).join(" ") || "—")}</div><div>レアリティ</div><div>${esc(i.rarity || "—")}</div>`}
+    <div>ジャンル</div><div>${esc(i.category || "ポケモン")}</div>
+    ${cat && cat.set_name ? `<div>封入パック</div><div>${esc(cat.set_name)}</div>` : ""}
+    <div>状態</div><div>${pill(i.condition)}</div>
+    <div>購入日</div><div>${esc(i.purchase_date || "—")}</div><div>購入単価</div><div>${yen(int(i.purchase_price))}</div>
+    ${sold ? `<div>販売単価</div><div>${yen(int(i.sold_price))}</div><div>販売先</div><div>${pill(i.sold_platform || "未定")}</div><div>売れた日</div><div>${esc(i.sold_date || "—")}</div><div>確定利益</div><div class="${sign(r)}">${yen(r)}</div>`
+      : `<div>含み益</div><div class="${sign(un)}">${yen(un)}</div>`}
+    ${i.memo ? `<div>メモ</div><div>${esc(i.memo)}</div>` : ""}</div>`;
+  // ---- 登録カード（同じカードの在庫すべて） ----
+  const mineTab = `<div class="mine">${group.slice().sort((a, b) => (a.status === "売却済") - (b.status === "売却済")).map(x => `<div class="hc">
+    ${IMG[x.uid] ? `<img src="${esc(IMG[x.uid])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : "<span></span>"}
+    <div><div class="nm" style="font-size:15px;margin:0 0 2px">${esc(x.name)} ${pill(x.condition)}</div>
+    <div class="mt">${x.status === "売却済" ? `売却済・${esc(x.sold_date || "")}` : `購入日：${esc(x.purchase_date || "—")}`}<br>購入：${yen(int(x.purchase_price))} / 1${unit}（×${int(x.quantity, 1)}）
+    ${x.status === "売却済" ? `<br>販売：${yen(int(x.sold_price))}（${esc(x.sold_platform || "未定")}）` : ""}${x.memo ? `<br>メモ：${esc(x.memo)}` : ""}</div></div>
+    <div class="bs"><button data-act="edit" data-u="${x.uid}">編集</button>${x.status === "売却済" ? "" : `<button class="r" data-act="sell" data-u="${x.uid}">売却</button>`}
+    ${x.uid !== i.uid ? `<button data-pu="${x.uid}">表示</button>` : ""}</div></div>`).join("")}</div>
+    <button class="btn danger" data-act="del" data-u="${i.uid}">🗑 この在庫（${esc(i.condition || "")}）を削除</button>`;
+  // ---- 関連カード ----
+  const relCard = c2 => { const mine = S.items.filter(x => x.status === "保有中" && (x.kind || "BOX") === "シングル" && (String(x.snkr_id) === String(c2.id)
+      || (kata(x.name) === kata(c2.name) && kata((x.category || "ポケモン") === "ポケモン" ? x.card_number : x.card_code) === kata(c2.number))));
+    const n = mine.reduce((s, x) => s + int(x.quantity, 1), 0);
+    return `<div class="rc">${c2.image_url ? `<img src="${esc(c2.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
+      <div><div class="n">${esc(c2.name)}</div><div class="s">${esc([c2.set_code, c2.number].filter(Boolean).join(" "))}<br>${esc(c2.rarity || "")}</div>
+      ${n ? `<div class="have">持っている ${n}枚${mine[0].market_price ? "・" + yen(int(mine[0].market_price)) : ""}</div>` : ""}</div>
+      ${n ? `<button data-pu="${mine[0].uid}">見る ›</button>` : `<button data-rel="${c2.id}">＋ 登録</button>`}</div>`; };
+  const rel = PG.rel;
+  const relHtml = box ? "" : !rel ? `<div class="rel"><h3>同名カード</h3><div style="text-align:center"><span class="spin"></span></div></div>`
+    : (rel.same.length ? `<div class="rel"><h3>同名カード</h3><div class="hs">${rel.same.map(relCard).join("")}</div></div>` : "")
+      + (rel.set.length ? `<div class="rel" style="margin-top:0"><h3>${esc(rel.me && rel.me.set_name ? rel.me.set_name : "同じ弾")}に入っているカード</h3><div class="hs">${rel.set.map(relCard).join("")}</div></div>` : "");
+  $("#pbody").innerHTML = `<div class="pad" style="padding-top:0">
+    <div class="hero${box ? " box" : ""}">${img}</div>
+    <div style="text-align:center;font-weight:800;font-size:19px;margin-top:6px">${esc(i.name || "")}</div>
+    <div style="text-align:center;color:var(--sub);font-size:13.5px">${esc(sub)}</div>
+    ${conds.length > 1 ? `<div class="cond"><div>${conds.map(x => `<button class="${x.condition === i.condition ? "on" : ""}" data-pu="${x.uid}">${esc(x.condition || "—")}</button>`).join("")}</div></div>` : ""}
+    ${sold ? `<div class="reg">この在庫は売却済です</div>` : `<div class="reg">${esc(i.condition || "")}を登録</div>
+      <div class="bigqty"><button data-pq="-1" aria-label="1つ減らす">−</button><span>${int(i.quantity, 1)}<small>${unit}</small></span><button data-pq="1" aria-label="1つ増やす">＋</button></div>`}
+    <div class="pbtns">${sold ? `<button class="btn" data-act="edit" data-u="${i.uid}">✏️ 編集</button><button class="btn" data-ptab="mine">登録カードを見る</button>`
+      : `<button class="btn primary" data-act="sell" data-u="${i.uid}">💴 売れた</button><button class="btn" data-act="edit" data-u="${i.uid}">✏️ 編集</button>`}</div>
+    <div class="ptabs">${[["rate", "相場"], ["info", "カード情報"], ["mine", `登録カード（${group.length}）`]].map(([k, t]) => `<button class="${PG.tab === k ? "on" : ""}" data-ptab="${k}">${t}</button>`).join("")}</div>
+    ${PG.tab === "rate" ? rateTab : PG.tab === "info" ? infoTab : mineTab}
+    ${relHtml}</div>`;
+}
+async function loadRelated() {   // カード一覧から、同じ名前のカードと同じ弾のカードを引く
+  const p = PG; if (!p || p.rel) return;
+  const i = S.items.find(x => x.uid === p.u); if (!i || (i.kind || "BOX") === "BOX") return;
+  const g = i.category || "ポケモン", sel = "select=id,genre,name,rarity,set_code,number,set_name,group_id,image_url";
+  const get = path => api("GET", "/rest/v1/tcg_cards?" + sel + "&kind=eq." + encodeURIComponent("シングル") + "&genre=eq." + encodeURIComponent(g) + path).catch(() => []);
+  let me = null;
+  if (i.snkr_id) me = (await get("&id=eq." + int(i.snkr_id)))[0] || null;
+  const num = (g === "ポケモン" ? i.card_number : String(i.card_code || "").normalize("NFKC").toUpperCase().replace(/^([A-Z]+)-(\d)/, "$1$2")) || "";
+  if (!me && num) me = (await get("&number=eq." + encodeURIComponent(num) + "&order=group_id.desc&limit=20")).find(c => kata(c.name) === kata(i.name)) || null;
+  const nm = kata(i.name).replace(/[%*,()]/g, "");
+  const isMe = c => (me && c.id === me.id) || (kata(c.name) === kata(i.name) && kata(c.number) === kata(num));
+  const same = nm.length >= 2 ? (await get("&search=ilike.*" + encodeURIComponent(nm) + "*&order=group_id.desc&limit=24")).filter(c => !isMe(c)).slice(0, 12) : [];
+  const set = me && me.group_id ? (await get("&group_id=eq." + me.group_id + "&limit=200")) : [];
+  const rr = c => /SAR|SR|UR|HR|AR|SEC|SP|CHR|CSR|S$|SSR|BWR|MUR|ACE|MA|P-/.test(String(c.rarity || "")) ? 0 : 1;   // レアなカードを先に
+  set.sort((a, b) => rr(a) - rr(b) || String(b.number).localeCompare(String(a.number), "ja", {numeric: true}));
+  if (PG !== p) return;
+  p.rel = {me, same, set: set.filter(c => !isMe(c)).slice(0, 15)};
+  renderPage();
+}
+async function pageQty(d) {
+  if (!PG) return; await changeQty(PG.u, d); renderPage();
+}
+function addRelated(id) {   // 関連カードの「＋登録」：追加の画面を、そのカードを選んだ状態で開く
+  const all = PG && PG.rel ? [...PG.rel.same, ...PG.rel.set] : [], c2 = all.find(c => String(c.id) === String(id)); if (!c2) return;
+  editForm(null); cardHits = [{...c2, kind: "シングル"}]; pickCard(0);
+}
+
 // ============ 下から出る画面 ============
 function openSheet(html) { $("#sbody").innerHTML = html; $("#sheet").scrollTop = 0;
   requestAnimationFrame(() => requestAnimationFrame(() => { $("#sbg").classList.add("open"); $("#sheet").classList.add("open"); })); }
 function closeSheet() { $("#sheet").classList.remove("open"); $("#sbg").classList.remove("open"); }
 const platforms = () => ["未定", ...Object.keys(S.set.fees || DEF.fees).filter(k => k !== "未定")];
 const opt = (list, v) => list.map(x => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("");
-function detail(u) {
+function detail(u) { return openPage(u); }
+function detailSheet(u) {
   const i = S.items.find(x => x.uid === u); if (!i) return;
   const c = changes()[u], sold = i.status === "売却済", r = real(i), un = unreal(i);
   const per = dailyPrices()[u] || {}; if (!sold && i.market_price) per[today()] = int(i.market_price);
@@ -911,7 +1148,7 @@ function goTab(next, dir) {   // dir: 1=左へスライド（右のタブへ） 
   const skip = el => el.closest(".chart, .chips, .tabs, input, select, textarea, .sheet, .qty, .seg, .periods");
   const v = () => $("#view");
   document.addEventListener("touchstart", e => {
-    if (e.touches.length !== 1 || !TABS.includes(view) || $("#sheet").classList.contains("open") || skip(e.target)) { mode = "no"; return; }
+    if (e.touches.length !== 1 || !TABS.includes(view) || PG || $("#sheet").classList.contains("open") || skip(e.target)) { mode = "no"; return; }
     sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); dx = 0; mode = null;
   }, {passive: true});
   document.addEventListener("touchmove", e => {
@@ -998,6 +1235,13 @@ document.addEventListener("click", e => {
   if (t.dataset.qu || t.dataset.qd) return changeQty(t.dataset.qu || t.dataset.qd, t.dataset.qu ? 1 : -1);
   if (t.dataset.u2) return detail(t.dataset.u2);
   if (t.dataset.pc) return pickCard(+t.dataset.pc);
+  if (t.id === "pg-back") return closePage();
+  if (t.dataset.pu) { PG.tab = PG.tab; const keep = PG.tab; openPage(t.dataset.pu); PG.tab = keep; return renderPage(); }
+  if (t.dataset.ptab) { PG.tab = t.dataset.ptab; return renderPage(); }
+  if (t.dataset.pp != null && PG) { PG.period = int(t.dataset.pp); return renderPage(); }
+  if (t.dataset.ser && PG) { PG.off[t.dataset.ser] = !PG.off[t.dataset.ser]; return renderPage(); }
+  if (t.dataset.pq) return pageQty(int(t.dataset.pq));
+  if (t.dataset.rel) return addRelated(t.dataset.rel);
   if (t.id === "fab") return view === "exp" ? expForm(null) : editForm(null);
   if (t.dataset.v) { const a = TABS.indexOf(view), b = TABS.indexOf(t.dataset.v);
     if (t.dataset.v === view) return; return goTab(t.dataset.v, a >= 0 && b >= 0 ? Math.sign(b - a) : 0); }
@@ -1047,6 +1291,17 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet"
     } else sh.style.transform = "";
   });
 }
+// 詳しい画面：左のはしから右へなでると戻る（iPhoneのホーム画面アプリには戻る操作が無いため）
+{
+  const pg = $("#page"); let x0 = 0, y0 = 0, dx = 0, on = false;
+  pg.addEventListener("touchstart", e => { const t = e.touches[0]; on = t.clientX < 36 && !e.target.closest(".chart, .hs"); x0 = t.clientX; y0 = t.clientY; dx = 0; }, {passive: true});
+  pg.addEventListener("touchmove", e => { if (!on) return; const t = e.touches[0]; dx = t.clientX - x0;
+    if (Math.abs(t.clientY - y0) > Math.abs(dx)) { on = false; pg.style.transform = ""; return; }
+    if (dx > 0) { pg.style.transition = "none"; pg.style.transform = `translate3d(${dx}px,0,0)`; } }, {passive: true});
+  pg.addEventListener("touchend", () => { if (!on) return; on = false; pg.style.transition = ""; pg.style.transform = "";
+    if (dx > 90) closePage(); });
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && PG && !$("#sheet").classList.contains("open")) closePage(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && session) refresh(true); });
 $("#em").value = load("tcg_email") || "";
 const cache = load("tcg_cache"); if (cache && cache.items) S = cache;
