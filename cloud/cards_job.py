@@ -205,6 +205,19 @@ def box_key(s):
     return re.sub(r"[\s・\-‐－_/()（）\[\]【】「」『』:：,，.!！☆★&＆]", "", t)
 
 
+def box_queries(name):
+    """BOXを探す言葉：そのままの名前と、決まり文句を外して短くしたもの"""
+    short = _BOX_PREFIX.sub("", name)
+    short = re.sub(r"ヴァイスシュヴァルツブラウ|ヴァイスシュヴァルツ|ブースターパック|拡張パック|BOX|Box|ボックス|【[^】]*】", " ", short)
+    short = " ".join(short.split())
+    words = short.split()
+    out = [name]
+    for q in (short, " ".join(words[:3]), words[0] if words else ""):
+        if len(q) >= 4 and q not in out:
+            out.append(q)
+    return out[:3]
+
+
 def pick_box(query, genre, results):
     """名前で探した結果から、そのBOXらしい1件を選んで一覧の行にする（無ければ None）"""
     import difflib
@@ -326,11 +339,12 @@ def main():
             for k in range(0, len(bmiss), 10):
                 part = bmiss[k:k + 10]
                 try:
-                    res = page.evaluate(_JS_SEARCH_BOX, [m["name"] for m in part])
+                    res = page.evaluate(_JS_SEARCH_BOX, [q for m in part for q in box_queries(m["name"])])
                 except Exception:
                     continue
                 for m in part:
-                    row = pick_box(m["name"], m.get("genre") or "ポケモン", [r for r in res if r[0] == m["name"]])
+                    qs = box_queries(m["name"])
+                    row = pick_box(m["name"], m.get("genre") or "ポケモン", [r for r in res if r[0] in qs])
                     if row and row["id"] not in rows:
                         rows[row["id"]] = row
                         found += 1
