@@ -184,8 +184,11 @@ button .ic+span,button .ic{margin-right:0}
 .pmini img,.pmini .ph0{width:44px;height:60px;object-fit:contain;border-radius:4px;background:#f3f3f5}
 .pmini .n{font-weight:700;font-size:14.5px;line-height:1.3}.pmini .s{color:var(--sub);font-size:12.5px}.pmini .v{font-weight:800;font-size:16px;text-align:right}
 .hero{display:flex;justify-content:center;padding:16px 0 6px}
-.hero img{max-width:64%;max-height:46vh;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);display:block}
-.hero.box img{max-width:80%;box-shadow:none;border-radius:6px}
+/* スニダンの写真はカードのまわりに白い余白があるので、枠いっぱいに拡大して余白を切る（BOXはそのまま） */
+.hero .cardf{width:74%;max-width:340px;aspect-ratio:63/88;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.2);background:#fff}
+.hero .cardf img{width:100%;height:100%;object-fit:cover;transform:scale(1.24);display:block}
+.hero img{max-width:80%;max-height:46vh;display:block}
+.hero.box img{max-width:80%;border-radius:6px}
 .hero .ph0{width:58%;aspect-ratio:63/88;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;padding:14px;color:#fff;font-weight:900;font-size:22px}
 .cond{display:flex;justify-content:center;margin:10px 0 2px}
 .cond>div{display:inline-flex;background:#ececee;border-radius:999px;padding:4px;gap:2px}
@@ -217,7 +220,7 @@ button .ic+span,button .ic{margin-right:0}
 .rel h3{margin:0 16px 10px;font-size:16px}
 .hs{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scrollbar-width:none;scroll-snap-type:x mandatory}
 .rc{flex:none;width:136px;background:#fff;border-radius:12px;padding:8px;scroll-snap-align:start;display:flex;flex-direction:column}
-.rc img{width:100%;aspect-ratio:63/88;object-fit:contain;border-radius:6px;background:#f3f3f5}
+.rc .cf{width:100%;aspect-ratio:63/88;border-radius:6px;overflow:hidden;background:#fff}.rc .cf img{width:100%;height:100%;object-fit:cover;transform:scale(1.24);display:block}
 .rc .n{font-weight:700;font-size:14px;margin-top:6px;line-height:1.3}.rc .s{color:var(--sub);font-size:12px;line-height:1.4}
 .rc .have{color:var(--red);font-size:12.5px;font-weight:700}
 .rc button{margin-top:auto;height:32px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
@@ -869,7 +872,8 @@ function renderPage() {
   const group = S.items.filter(x => sameCard(x, i)), held = group.filter(x => x.status === "保有中");
   const sold = i.status === "売却済", c = changes()[i.uid];
   $("#pg-title").textContent = i.name || "(名前なし)";
-  const img = IMG[i.uid] ? `<img src="${esc(IMG[i.uid])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`
+  const img = IMG[i.uid] ? (box ? `<img src="${esc(IMG[i.uid])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`
+      : `<div class="cardf"><img src="${esc(IMG[i.uid])}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>`)
     : `<div class="ph0" style="background:linear-gradient(160deg,${GCOL[i.category || "ポケモン"] || "#6b7280"},#0003)"><span style="font-size:13px">${esc(i.category || "")}</span><span>${esc(i.name || "")}</span><span style="font-size:13px">${esc(i.card_code || "")} ${esc(i.card_number || "")}</span></div>`;
   const conds = [...new Map(held.map(x => [x.condition || "", x])).values()];
   const sub = [i.rarity, box ? "" : [i.card_code, i.card_number].filter(Boolean).join(" ")].filter(Boolean).join("・");
@@ -926,7 +930,7 @@ function renderPage() {
   const relCard = c2 => { const mine = S.items.filter(x => x.status === "保有中" && (x.kind || "BOX") === "シングル" && (String(x.snkr_id) === String(c2.id)
       || (kata(x.name) === kata(c2.name) && kata((x.category || "ポケモン") === "ポケモン" ? x.card_number : x.card_code) === kata(c2.number))));
     const n = mine.reduce((s, x) => s + int(x.quantity, 1), 0);
-    return `<div class="rc">${c2.image_url ? `<img src="${esc(c2.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
+    return `<div class="rc">${c2.image_url ? `<div class="cf"><img src="${esc(c2.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>` : ""}
       <div><div class="n">${esc(c2.name)}</div><div class="s">${esc([c2.set_code, c2.number].filter(Boolean).join(" "))}<br>${esc(c2.rarity || "")}</div>
       ${n ? `<div class="have">持っている ${n}枚${mine[0].market_price ? "・" + yen(int(mine[0].market_price)) : ""}</div>` : ""}</div>
       ${n ? `<button data-pu="${mine[0].uid}">見る${ic("next")}</button>` : `<button data-rel="${c2.id}">${ic("plus")}登録</button>`}</div>`; };
