@@ -96,6 +96,16 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 .login{max-width:420px;margin:8vh auto 0;padding:0 18px}.login h1{font-size:26px;margin:10px 0 6px}
 .err{color:var(--red);font-size:14px;min-height:1.4em;margin-top:8px}.ok{color:var(--green)}
 .hide{display:none!important}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+button .ic+span,button .ic{margin-right:0}
+.btn .ic,h2 .ic,label .ic,.note .ic,.err .ic,.more .ic,.rc button .ic,.mine .ic{margin-right:5px}
+.iconbtn .ic{width:26px;height:26px;margin:0}.eye .ic{width:30px;height:30px}.sic{width:22px;height:22px;color:#333}
+.fab .ic{width:30px;height:30px;vertical-align:middle;margin:0}
+.sx .ic,.phead .ic,.rbtn .ic{width:22px;height:22px;vertical-align:middle;margin:0}
+.phead .ic{width:28px;height:28px}
+.qty .ic,.bigqty .ic{width:22px;height:22px;vertical-align:middle;stroke-width:2.8}
+.bigqty .ic{width:28px;height:28px}
+.more .ic{width:.95em;height:.95em;margin:0 0 0 3px}
 /* ホーム画面に追加の案内 */
 .inst{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:fi .25s ease}
 @keyframes fi{from{opacity:0}to{opacity:1}}
@@ -232,8 +242,8 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
     <div class="top">
       <div class="bar1">
         <div class="logo"><img src="icon-192.png" alt="" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:8px">トレカ収支</div>
-        <button class="iconbtn" id="b-reload" aria-label="最新にする"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
-        <button class="iconbtn" data-v="more" aria-label="アカウント"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="11" r="2.5"/><path d="M4.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3M14 9h5M14 13h4"/></svg></button>
+        <button class="iconbtn" id="b-reload" aria-label="最新にする" data-ic="reload"></button>
+        <button class="iconbtn" data-v="more" aria-label="アカウント" data-ic="user"></button>
       </div>
       <nav class="tabs" id="nav">
         <button data-v="port" class="on">ポートフォリオ</button>
@@ -247,10 +257,10 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
   </section>
 </div>
 
-<button class="fab hide" id="fab" aria-label="追加する">＋</button>
+<button class="fab hide" id="fab" aria-label="追加する" data-ic="plus"></button>
 <div class="sheet-bg" id="sbg"></div>
-<div class="sheet" id="sheet"><div class="shead" id="shead"><div class="grab"></div><button class="sx" id="b-sx" aria-label="閉じる">✕</button></div><div id="sbody"></div></div>
-<div class="page" id="page"><div class="phead"><button id="pg-back" aria-label="戻る">‹</button><div class="pt" id="pg-title"></div><span></span></div><div id="pbody"></div></div>
+<div class="sheet" id="sheet"><div class="shead" id="shead"><div class="grab"></div><button class="sx" id="b-sx" aria-label="閉じる" data-ic="close"></button></div><div id="sbody"></div></div>
+<div class="page" id="page"><div class="phead"><button id="pg-back" aria-label="戻る" data-ic="back"></button><div class="pt" id="pg-title"></div><span></span></div><div id="pbody"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -279,6 +289,24 @@ const PCOL = {"メルカリ":"#ff8a8a","Yahoo!フリマ":"#fcd34d","ヤフオク
   "シュリンク付き":"#8ab4ff","シュリンクなし":"#ffb07a","ペリペリなし":"#ffd666","未開封":"#5eead4","段ボール未開封":"#fdba74","段ボール開封済":"#d6d3d1","美品":"#7dd3fc","キズあり":"#d8b4fe","PSA10":"#fca5a5"};
 
 const $ = s => document.querySelector(s);
+// ---- アイコン（どれも同じ太さの線のアイコンにそろえる） ----
+const ICONS = {
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  sell: '<circle cx="12" cy="12" r="9"/><path d="M8.5 7.5L12 12l3.5-4.5M8.5 12.5h7M8.5 15.5h7M12 12v5.5"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  reload: '<path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/>',
+  user: '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><circle cx="8.5" cy="11" r="2.3"/><path d="M5 16.5c.7-1.7 2-2.6 3.5-2.6s2.8.9 3.5 2.6M14.5 9.5h4.5M14.5 13h3.5"/>',
+  eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6C3.6 8.3 2 12 2 12s3.6 6.5 10 6.5a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  sort: '<path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',
+};
+const ic = (n, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const int = (v, d = 0) => { const n = parseInt(String(v ?? "").replace(/[^\d-]/g, ""), 10); return isNaN(n) ? d : n; };
 const yen = v => hideMoney && v != null && v !== "" ? "●●●●" : v == null || v === "" ? "—" : (v < 0 ? "¥-" : "¥") + Math.abs(Math.round(v)).toLocaleString("ja-JP");
@@ -591,8 +619,8 @@ function render() {
   moveInd();
   if (PG) { $("#fab").classList.add("hide"); renderPage(); }
 }
-const EYE = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5C5 5 1 12 1 12s4 7 11 7 11-7 11-7-4-7-11-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>`;
-const EYE_OFF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c7 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6C3.6 8.3 2 12 2 12s3 6 10 6a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
+const EYE = ic("eye");
+const EYE_OFF = ic("eyeoff");
 let openG = load("tcg_openg") || {};
 function vPort() {
   const hold = S.items.filter(i => i.status === "保有中");
@@ -672,8 +700,8 @@ function vCards() {
         <div class="mt">${pill(i.condition)}</div>
         <div class="pr">${i.market_price ? "¥" + money(int(i.market_price)) : "相場未取得"}</div>
         ${c && c.diff ? `<div class="ud ${sign(c.diff)}">${c.diff > 0 ? "▲" : "▼"} ${Math.abs(c.pct).toFixed(1)}%</div>` : ""}
-        <div class="qty"><button data-qd="${i.uid}" aria-label="1つ減らす">−</button><span>${int(i.quantity, 1)}${(i.kind || "BOX") === "BOX" ? "個" : "枚"}</span><button data-qu="${i.uid}" aria-label="1つ増やす">＋</button></div>
-        <button class="more" data-u2="${i.uid}">詳細 ▶</button></div>`; }).join("")}</div>`
+        <div class="qty"><button data-qd="${i.uid}" aria-label="1つ減らす">${ic("minus")}</button><span>${int(i.quantity, 1)}${(i.kind || "BOX") === "BOX" ? "個" : "枚"}</span><button data-qu="${i.uid}" aria-label="1つ増やす">${ic("plus")}</button></div>
+        <button class="more" data-u2="${i.uid}">詳細${ic("next")}</button></div>`; }).join("")}</div>`
     : `<div class="list">${list.map(i => { const c = ch[i.uid], u = unreal(i);
       return `<div class="item" data-u="${i.uid}">${thumb(i)}<div class="n">${esc(i.name || "(名前なし)")}</div>
       <div class="p">${i.market_price ? money(int(i.market_price)) + "円" : "—"}</div>
@@ -682,10 +710,10 @@ function vCards() {
   return `<div class="pad">
     <div class="chips">${["すべて", ...used].map(g => `<button class="gchip ${fGame === g ? "on" : ""}" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div>
     <div class="seg"><button class="${fKind !== "BOX" ? "on" : ""}" data-k="シングル">カード（${nCard}）</button><button class="${fKind === "BOX" ? "on" : ""}" data-k="BOX">BOX（${nBox}）</button></div>
-    <div class="sbox"><label class="s"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#333" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <div class="sbox"><label class="s">${ic("search", "sic")}
       <input id="q" placeholder="登録カードを探す" value="${esc(q)}"></label>
-      <button class="rbtn" id="b-grid" aria-label="表示の切り替え">${gridView ? "☰" : "▦"}</button>
-      <button class="rbtn" id="b-sort" aria-label="並び替え（今：${sortName}）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button></div>
+      <button class="rbtn" id="b-grid" aria-label="表示の切り替え">${ic(gridView ? "list" : "grid")}</button>
+      <button class="rbtn" id="b-sort" aria-label="並び替え（今：${sortName}）">${ic("sort")}</button></div>
     <div class="note" style="margin:-4px 0 8px">${list.length}件・${money(list.reduce((s, i) => s + val(i), 0))}円（${sortName}）</div>
     ${body}</div>`;
 }
@@ -704,7 +732,7 @@ function vHist() {
   const unit = i => (i.kind || "BOX") === "BOX" ? "個" : "枚";
   return `<div class="pad">
     <div class="chips">${["一覧", "購入", "売却"].map(h => `<button class="gchip ${fHist === h ? "on" : ""}" data-hf="${h}" style="min-width:86px">${h}</button>`).join("")}</div>
-    <div class="sbox" style="margin-top:10px"><label class="s"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#333" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <div class="sbox" style="margin-top:10px"><label class="s">${ic("search", "sic")}
       <input id="q" placeholder="カード名で検索" value="${esc(q)}"></label></div>
     ${fHist === "売却" ? `<div class="stats">
       <div class="stat"><div class="t">売れた件数</div><div class="v">${sold.length}件</div></div>
@@ -738,7 +766,7 @@ function expForm(u) {
   const ft = EXP_FILTERS[fExp][1];
   const e = u ? S.exp.find(x => x.uid === u) : {date: today(), quantity: 1, type: ft && ft.length === 1 ? ft[0] : "交通費"};
   if (!e) return;
-  openSheet(`<h2>${u ? "✏️ 経費を編集" : "＋ 経費を追加"}</h2>
+  openSheet(`<h2>${u ? ic("edit") + "経費を編集" : ic("plus") + "経費を追加"}</h2>
   <label class="f">内容</label><input class="in2" id="x-c" value="${esc(e.content || "")}" placeholder="例）PSA鑑定 ナミ／電車代">
   <div class="row2"><div><label class="f">種類</label><select class="in2" id="x-t">${opt(EXP_TYPES, e.type || "パック開封")}</select></div>
   <div><label class="f">日付</label><input class="in2" id="x-d" type="date" value="${esc(e.date || today())}"></div></div>
@@ -746,7 +774,7 @@ function expForm(u) {
   <div><label class="f">単価（円）</label><input class="in2" id="x-p" type="number" inputmode="numeric" value="${int(e.unit_price) || ""}"></div></div>
   <label class="f">メモ</label><input class="in2" id="x-m" value="${esc(e.memo || "")}">
   <button class="btn primary" data-act="exp-save" data-u="${u || ""}">保存</button>
-  ${u ? `<button class="btn danger" data-act="exp-del" data-u="${u}">🗑 削除</button>` : ""}`);
+  ${u ? `<button class="btn danger" data-act="exp-del" data-u="${u}">${ic("trash")}削除</button>` : ""}`);
   $("#x-c").addEventListener("input", ev => { const g = guessType(ev.target.value); if (g && !u) $("#x-t").value = g; });
 }
 function vMore() {
@@ -860,7 +888,7 @@ function renderPage() {
     <div class="note" style="margin:0 0 10px">相場の更新：${esc(String(i.market_updated_at || "まだ").slice(0, 16))}</div>
     ${st ? `<div class="sbx"><div><div class="t">最新の最高</div><div class="v">${yen(st.hi)}</div></div><div><div class="t">最新の最低</div><div class="v">${yen(st.lo)}</div></div>
       <div><div class="t">最新の平均</div><div class="v">${yen(st.av)}</div></div><div><div class="t">最新の中央値</div><div class="v">${yen(st.md)}</div></div></div>` : ""}
-    <div class="srcs">${Object.entries(latest).map(([s, v]) => { const inner = `<span><span class="dot" style="background:${SRC_COL[s] || "#555"}"></span>${esc(s)}</span><span>${yen(v[1])} <small style="color:var(--sub)">${+v[0].slice(5, 7)}/${+v[0].slice(8)}</small>${links[s] ? " ›" : ""}</span>`;
+    <div class="srcs">${Object.entries(latest).map(([s, v]) => { const inner = `<span><span class="dot" style="background:${SRC_COL[s] || "#555"}"></span>${esc(s)}</span><span>${yen(v[1])} <small style="color:var(--sub)">${+v[0].slice(5, 7)}/${+v[0].slice(8)}</small>${links[s] ? ic("next") : ""}</span>`;
       return links[s] ? `<a href="${esc(links[s])}" target="_blank" rel="noopener">${inner}</a>` : `<div>${inner}</div>`; }).join("")}
       ${psa ? `<div><span><span class="dot" style="background:${SRC_COL.PSA10}"></span>PSA10（持っている分の相場）</span><span>${yen(psa.market_price ? int(psa.market_price) : null)}</span></div>` : ""}</div>
     ${series.length ? `<div class="schips">${series.map(s => `<button class="${PG.off[s.name] ? "off" : ""}" style="--c:${s.col}" data-ser="${esc(s.name)}">${esc(s.name)}</button>`).join("")}</div>
@@ -886,7 +914,7 @@ function renderPage() {
     ${x.status === "売却済" ? `<br>販売：${yen(int(x.sold_price))}（${esc(x.sold_platform || "未定")}）` : ""}${x.memo ? `<br>メモ：${esc(x.memo)}` : ""}</div></div>
     <div class="bs"><button data-act="edit" data-u="${x.uid}">編集</button>${x.status === "売却済" ? "" : `<button class="r" data-act="sell" data-u="${x.uid}">売却</button>`}
     ${x.uid !== i.uid ? `<button data-pu="${x.uid}">表示</button>` : ""}</div></div>`).join("")}</div>
-    <button class="btn danger" data-act="del" data-u="${i.uid}">🗑 この在庫（${esc(i.condition || "")}）を削除</button>`;
+    <button class="btn danger" data-act="del" data-u="${i.uid}">${ic("trash")}この在庫（${esc(i.condition || "")}）を削除</button>`;
   // ---- 関連カード ----
   const relCard = c2 => { const mine = S.items.filter(x => x.status === "保有中" && (x.kind || "BOX") === "シングル" && (String(x.snkr_id) === String(c2.id)
       || (kata(x.name) === kata(c2.name) && kata((x.category || "ポケモン") === "ポケモン" ? x.card_number : x.card_code) === kata(c2.number))));
@@ -894,7 +922,7 @@ function renderPage() {
     return `<div class="rc">${c2.image_url ? `<img src="${esc(c2.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
       <div><div class="n">${esc(c2.name)}</div><div class="s">${esc([c2.set_code, c2.number].filter(Boolean).join(" "))}<br>${esc(c2.rarity || "")}</div>
       ${n ? `<div class="have">持っている ${n}枚${mine[0].market_price ? "・" + yen(int(mine[0].market_price)) : ""}</div>` : ""}</div>
-      ${n ? `<button data-pu="${mine[0].uid}">見る ›</button>` : `<button data-rel="${c2.id}">＋ 登録</button>`}</div>`; };
+      ${n ? `<button data-pu="${mine[0].uid}">見る${ic("next")}</button>` : `<button data-rel="${c2.id}">${ic("plus")}登録</button>`}</div>`; };
   const rel = PG.rel;
   const relHtml = box ? "" : !rel ? `<div class="rel"><h3>同名カード</h3><div style="text-align:center"><span class="spin"></span></div></div>`
     : (rel.same.length ? `<div class="rel"><h3>同名カード</h3><div class="hs">${rel.same.map(relCard).join("")}</div></div>` : "")
@@ -905,9 +933,9 @@ function renderPage() {
     <div style="text-align:center;color:var(--sub);font-size:13.5px">${esc(sub)}</div>
     ${conds.length > 1 ? `<div class="cond"><div>${conds.map(x => `<button class="${x.condition === i.condition ? "on" : ""}" data-pu="${x.uid}">${esc(x.condition || "—")}</button>`).join("")}</div></div>` : ""}
     ${sold ? `<div class="reg">この在庫は売却済です</div>` : `<div class="reg">${esc(i.condition || "")}を登録</div>
-      <div class="bigqty"><button data-pq="-1" aria-label="1つ減らす">−</button><span>${int(i.quantity, 1)}<small>${unit}</small></span><button data-pq="1" aria-label="1つ増やす">＋</button></div>`}
-    <div class="pbtns">${sold ? `<button class="btn" data-act="edit" data-u="${i.uid}">✏️ 編集</button><button class="btn" data-ptab="mine">登録カードを見る</button>`
-      : `<button class="btn primary" data-act="sell" data-u="${i.uid}">💴 売れた</button><button class="btn" data-act="edit" data-u="${i.uid}">✏️ 編集</button>`}</div>
+      <div class="bigqty"><button data-pq="-1" aria-label="1つ減らす">${ic("minus")}</button><span>${int(i.quantity, 1)}<small>${unit}</small></span><button data-pq="1" aria-label="1つ増やす">${ic("plus")}</button></div>`}
+    <div class="pbtns">${sold ? `<button class="btn" data-act="edit" data-u="${i.uid}">${ic("edit")}編集</button><button class="btn" data-ptab="mine">登録カードを見る</button>`
+      : `<button class="btn primary" data-act="sell" data-u="${i.uid}">${ic("sell")}売れた</button><button class="btn" data-act="edit" data-u="${i.uid}">${ic("edit")}編集</button>`}</div>
     <div class="ptabs">${[["rate", "相場"], ["info", "カード情報"], ["mine", `登録カード（${group.length}）`]].map(([k, t]) => `<button class="${PG.tab === k ? "on" : ""}" data-ptab="${k}">${t}</button>`).join("")}</div>
     ${PG.tab === "rate" ? rateTab : PG.tab === "info" ? infoTab : mineTab}
     ${relHtml}</div>`;
@@ -965,13 +993,13 @@ function detailSheet(u) {
   ${i.memo ? `<div>メモ</div><div>${esc(i.memo)}</div>` : ""}</div>
   ${sold ? `<label class="f">販売先を変える</label><select class="in2" id="pf">${opt(platforms(), i.sold_platform || "未定")}</select>
      <button class="btn primary" data-act="pf" data-u="${u}">販売先を保存（手数料も計算し直し）</button>`
-   : `<button class="btn primary" data-act="sell" data-u="${u}">💴 売れた</button>`}
-  <button class="btn" data-act="edit" data-u="${u}">✏️ 編集</button>
-  <button class="btn danger" data-act="del" data-u="${u}">🗑 削除</button>`);
+   : `<button class="btn primary" data-act="sell" data-u="${u}">${ic("sell")}売れた</button>`}
+  <button class="btn" data-act="edit" data-u="${u}">${ic("edit")}編集</button>
+  <button class="btn danger" data-act="del" data-u="${u}">${ic("trash")}削除</button>`);
 }
 function sellForm(u) {
   const i = S.items.find(x => x.uid === u), have = int(i.quantity, 1), ship = S.set.include_costs ? int((S.set.default_shipping || {})[i.kind || "BOX"]) : 0;
-  openSheet(`<h2>💴 売れた</h2><div class="sub">${esc(i.name)}（持っている数 ${have}個）</div>
+  openSheet(`<h2>${ic("sell")}売れた</h2><div class="sub">${esc(i.name)}（持っている数 ${have}個）</div>
   <div class="row2"><div><label class="f">売れた数</label><input class="in2" id="s-q" type="number" inputmode="numeric" min="1" max="${have}" value="1"></div>
   <div><label class="f">値段（1個あたり）</label><input class="in2" id="s-p" type="number" inputmode="numeric" value="${int(i.market_price) || ""}"></div></div>
   <label class="f">販売先（あとで決めるなら「未定」）</label><select class="in2" id="s-pf">${opt(platforms(), S.set.default_platform)}</select>
@@ -1025,7 +1053,7 @@ function pickCard(k) {
   if (c.kind === "BOX") {   // BOXは名前とジャンルだけ入れる
     cardSel = null; $("#e-g").value = c.genre; $("#e-n").value = boxName(c);
     $("#e-pick").classList.add("hide"); $("#e-find").value = "";
-    $("#e-picked").textContent = "✓ BOX一覧から選びました：" + boxName(c);
+    $("#e-picked").innerHTML = ic("check") + "BOX一覧から選びました：" + esc(boxName(c));
     $("#e-g").dispatchEvent(new Event("change")); return;
   }
   cardSel = c;
@@ -1035,17 +1063,17 @@ function pickCard(k) {
   else { $("#e-cc").value = c.number || ""; $("#e-cn").value = ""; }
   $("#e-r").value = c.rarity || "";
   $("#e-pick").classList.add("hide"); $("#e-find").value = "";
-  $("#e-picked").textContent = "✓ カード一覧から選びました：" + c.name + " " + (c.rarity || "");
+  $("#e-picked").innerHTML = ic("check") + "カード一覧から選びました：" + esc(c.name + " " + (c.rarity || ""));
   $("#e-k").dispatchEvent(new Event("change"));
 }
 function editForm(u) {
   const i = u ? S.items.find(x => x.uid === u) : {kind: fKind === "BOX" ? "BOX" : "シングル", category: fGame === "すべて" ? "ポケモン" : fGame, quantity: 1, status: "保有中", purchase_date: today()};
   const kind = i.kind || "BOX";
   cardSel = null;
-  openSheet(`<h2>${u ? "✏️ 編集" : "＋ 在庫を追加"}</h2>
-  <div id="e-findbox"><label class="f" id="e-findlbl">${kind === "シングル" ? "🔎 カード一覧から探す（選ぶだけで番号などが入ります）" : "🔎 BOX一覧から探す（選ぶだけで正しい名前が入ります）"}</label>
+  openSheet(`<h2>${u ? ic("edit") + "編集" : ic("plus") + "在庫を追加"}</h2>
+  <div id="e-findbox"><label class="f" id="e-findlbl">${ic("search")}${kind === "シングル" ? "カード一覧から探す（選ぶだけで番号などが入ります）" : "BOX一覧から探す（選ぶだけで正しい名前が入ります）"}</label>
   <input class="in2" id="e-find" placeholder="${kind === "シングル" ? "例）オドリドリ SAR／OP01-120" : "例）ろけっと／インフェルノ"}" autocomplete="off"><div class="pick hide" id="e-pick"></div>
-  <div class="note ok" id="e-picked">${i.snkr_id ? "✓ カード一覧から選んだカードです" : ""}</div></div>
+  <div class="note ok" id="e-picked">${i.snkr_id ? ic("check") + "カード一覧から選んだカードです" : ""}</div></div>
   <div class="row2"><div><label class="f">種類</label><select class="in2" id="e-k">${opt(["BOX", "シングル"], kind)}</select></div>
   <div><label class="f">ジャンル</label><select class="in2" id="e-g">${opt(GAMES, i.category || "ポケモン")}</select></div></div>
   <label class="f">名前</label><input class="in2" id="e-n" value="${esc(i.name || "")}" placeholder="例）ストームエメラルダ">
@@ -1062,7 +1090,7 @@ function editForm(u) {
   const recond = () => { const cur = $("#e-c").value, list = condFor($("#e-k").value, $("#e-g").value);
     $("#e-c").innerHTML = opt(list, list.includes(cur) ? cur : list[0]); };
   $("#e-k").addEventListener("change", () => { recond(); const s = $("#e-k").value === "シングル";
-    $("#e-findlbl").textContent = s ? "🔎 カード一覧から探す（選ぶだけで番号などが入ります）" : "🔎 BOX一覧から探す（選ぶだけで正しい名前が入ります）";
+    $("#e-findlbl").innerHTML = ic("search") + (s ? "カード一覧から探す（選ぶだけで番号などが入ります）" : "BOX一覧から探す（選ぶだけで正しい名前が入ります）");
     $("#e-find").placeholder = s ? "例）オドリドリ SAR／OP01-120" : "例）ろけっと／インフェルノ"; });
   $("#e-g").addEventListener("change", recond);
   $("#e-find").addEventListener("input", ev => { clearTimeout(cardTimer); cardTimer = setTimeout(() => searchCards(ev.target.value, $("#e-g").value), 350); });
@@ -1216,7 +1244,7 @@ async function doLogin(signup) {
   try {
     const res = signup ? await api("POST", "/auth/v1/signup?redirect_to=" + encodeURIComponent(CONFIRMED), {email: em, password: pw}, false)
                        : await api("POST", "/auth/v1/token?grant_type=password", {email: em, password: pw}, false);
-    if (!res || !res.access_token) { $("#lerr").className = "err ok"; $("#lerr").textContent = "📧 確認メールを送りました。メールのリンクを押してから「ログイン」してください。"; return; }
+    if (!res || !res.access_token) { $("#lerr").className = "err ok"; $("#lerr").innerHTML = ic("mail") + "確認メールを送りました。メールのリンクを押してから「ログイン」してください。"; return; }
     keep(res); store("tcg_email", em); showMain(); refresh(true);
   } catch (e) { $("#lerr").textContent = e.message; }
 }
@@ -1303,6 +1331,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet"
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && PG && !$("#sheet").classList.contains("open")) closePage(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && session) refresh(true); });
+document.querySelectorAll("[data-ic]").forEach(b => { b.innerHTML = ic(b.dataset.ic); });
 $("#em").value = load("tcg_email") || "";
 const cache = load("tcg_cache"); if (cache && cache.items) S = cache;
 if (session) { showMain(); refresh(true); } else showLogin();
