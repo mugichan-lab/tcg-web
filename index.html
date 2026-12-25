@@ -708,7 +708,9 @@ async function changeQty(u, d) {   // 登録カードの −／＋
 const kata = s => String(s || "").normalize("NFKC").replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).toLowerCase()
   .replace(/[\s・\-‐_/()（）\[\]【】「」『』:：,，]/g, "");
 let cardHits = [], cardSel = null, cardTimer = null, cardSeq = 0;
+const boxName = c => c.set_name || String(c.full_name || "").replace(/ポケモンカードゲーム|ワンピースカードゲーム|遊戯王\S*|スカーレット&バイオレット|ソード&シールド|MEGA|強化拡張パック|拡張パック|ハイクラスパック|ブースターパック|プレミアムブースター|ボックス|BOX|Box|「|」/g, " ").replace(/\s+/g, " ").trim();
 function cardLabel(c) {
+  if (c.kind === "BOX") return `${esc(boxName(c))}<span class="x">${esc(c.full_name || "")}</span>`;
   const num = [c.genre === "ポケモン" ? c.set_code : "", c.number].filter(Boolean).join(" ");
   return `${esc(c.name)} ${esc(c.rarity || "")}${num ? ` ［${esc(num)}］` : ""}`;
 }
@@ -721,7 +723,8 @@ async function searchCards(text, genre) {
   const GS = ["ポケモン", "ワンピース", "遊戯王"];
   const g = GS.includes(genre) ? `&genre=eq.${encodeURIComponent(genre)}` : `&genre=in.(${GS.map(encodeURIComponent).join(",")})`;
   try {
-    const res = await api("GET", `/rest/v1/tcg_cards?select=id,genre,name,rarity,set_code,number,set_name,image_url&kind=eq.${encodeURIComponent("シングル")}&and=(${conds})${g}&order=group_id.desc,id.desc&limit=40`);
+    const kd = $("#e-k") && $("#e-k").value === "BOX" ? "BOX" : "シングル";
+    const res = await api("GET", `/rest/v1/tcg_cards?select=id,genre,kind,name,full_name,rarity,set_code,number,set_name,image_url&kind=eq.${encodeURIComponent(kd)}&and=(${conds})${g}&order=group_id.desc,id.desc&limit=40`);
     if (seq !== cardSeq || !$("#e-pick")) return;
     cardHits = res || [];
     box.classList.remove("hide");
@@ -731,6 +734,12 @@ async function searchCards(text, genre) {
 }
 function pickCard(k) {
   const c = cardHits[k]; if (!c) return;
+  if (c.kind === "BOX") {   // BOXは名前とジャンルだけ入れる
+    cardSel = null; $("#e-g").value = c.genre; $("#e-n").value = boxName(c);
+    $("#e-pick").classList.add("hide"); $("#e-find").value = "";
+    $("#e-picked").textContent = "✓ BOX一覧から選びました：" + boxName(c);
+    $("#e-g").dispatchEvent(new Event("change")); return;
+  }
   cardSel = c;
   $("#e-k").value = "シングル"; $("#e-g").value = c.genre;
   $("#e-n").value = c.name;
@@ -746,8 +755,8 @@ function editForm(u) {
   const kind = i.kind || "BOX";
   cardSel = null;
   openSheet(`<h2>${u ? "✏️ 編集" : "＋ 在庫を追加"}</h2>
-  <div id="e-findbox" class="${kind === "シングル" ? "" : "hide"}"><label class="f">🔎 カード一覧から探す（選ぶだけで番号などが入ります）</label>
-  <input class="in2" id="e-find" placeholder="例）オドリドリ SAR／OP01-120" autocomplete="off"><div class="pick hide" id="e-pick"></div>
+  <div id="e-findbox"><label class="f" id="e-findlbl">${kind === "シングル" ? "🔎 カード一覧から探す（選ぶだけで番号などが入ります）" : "🔎 BOX一覧から探す（選ぶだけで正しい名前が入ります）"}</label>
+  <input class="in2" id="e-find" placeholder="${kind === "シングル" ? "例）オドリドリ SAR／OP01-120" : "例）ろけっと／インフェルノ"}" autocomplete="off"><div class="pick hide" id="e-pick"></div>
   <div class="note ok" id="e-picked">${i.snkr_id ? "✓ カード一覧から選んだカードです" : ""}</div></div>
   <div class="row2"><div><label class="f">種類</label><select class="in2" id="e-k">${opt(["BOX", "シングル"], kind)}</select></div>
   <div><label class="f">ジャンル</label><select class="in2" id="e-g">${opt(GAMES, i.category || "ポケモン")}</select></div></div>
@@ -764,7 +773,9 @@ function editForm(u) {
   ${u ? "" : `<div class="note">保存すると、次のクラウドの自動更新（2時間ごと）で相場が入ります。</div>`}`);
   const recond = () => { const cur = $("#e-c").value, list = condFor($("#e-k").value, $("#e-g").value);
     $("#e-c").innerHTML = opt(list, list.includes(cur) ? cur : list[0]); };
-  $("#e-k").addEventListener("change", () => { recond(); $("#e-findbox").classList.toggle("hide", $("#e-k").value !== "シングル"); });
+  $("#e-k").addEventListener("change", () => { recond(); const s = $("#e-k").value === "シングル";
+    $("#e-findlbl").textContent = s ? "🔎 カード一覧から探す（選ぶだけで番号などが入ります）" : "🔎 BOX一覧から探す（選ぶだけで正しい名前が入ります）";
+    $("#e-find").placeholder = s ? "例）オドリドリ SAR／OP01-120" : "例）ろけっと／インフェルノ"; });
   $("#e-g").addEventListener("change", recond);
   $("#e-find").addEventListener("input", ev => { clearTimeout(cardTimer); cardTimer = setTimeout(() => searchCards(ev.target.value, $("#e-g").value), 350); });
 }
