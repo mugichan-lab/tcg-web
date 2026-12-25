@@ -295,6 +295,7 @@ async function pull() {
 }
 // ---- カードの写真（カード一覧に入っている、スニダンの写真の場所）。在庫ごとに 在庫uid → 写真URL を覚えておく ----
 let IMG = load("tcg_imgs") || {};
+const MUGI = "https://mugi-chart.com/";
 async function loadImages() {
   const kat = s => String(s || "").normalize("NFKC").replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).toLowerCase().replace(/[\s・\-‐_/()（）\[\]【】「」『』:：,，]/g, "");
   const items = S.items.filter(i => i.name), out = {};
@@ -314,15 +315,46 @@ async function loadImages() {
   const promo = i => { const m = numOf(i).match(/^(\d+)\/([A-Za-z][A-Za-z0-9-]*)$/); return m ? {n: m[1], s: m[2]} : null; };
   const nums = [...new Set(singles.flatMap(i => [numOf(i), promo(i) && promo(i).n]).filter(n => n && n.length >= 3))];
   const cands = [];
-  for (const part of chunk(nums, 40)) cands.push(...await q(`select=id,genre,name,set_code,number,image_url&kind=eq.${encodeURIComponent("シングル")}&number=in.(${part.map(n => '"' + encodeURIComponent(n) + '"').join(",")})&order=group_id.desc&limit=2000`));
+  for (const part of chunk(nums, 40)) cands.push(...await q(`select=id,genre,name,rarity,set_code,number,image_url&kind=eq.${encodeURIComponent("シングル")}&number=in.(${part.map(n => '"' + encodeURIComponent(n) + '"').join(",")})&order=group_id.desc&limit=2000`));
   for (const i of singles) {
     const n = numOf(i).toUpperCase(), nm = kat(i.name), sc = setN(i.card_code);
-    const same = cands.filter(c => c.image_url && c.number.toUpperCase() === n && kat(c.name) === nm);
+    // 同じ番号でもレアリティ違い（パラレル・ミラー・描き下ろし）があるので、登録したレアリティと合うものを先にする
+    const rk = r => kat(r).replace(/パラレル/g, "p");
+    const rr = rk(i.rarity), rank = c => (rr && rk(c.rarity) === rr ? 0 : !String(c.rarity || "").includes(":") && !/p$|^p/.test(rk(c.rarity)) ? 1 : 2);
+    const same = cands.filter(c => c.image_url && c.number.toUpperCase() === n && kat(c.name) === nm).sort((a, b) => rank(a) - rank(b));
     // 弾まで合うものを優先。弾の書き方が独自（例：PN136103）で合わなければ、名前と番号だけで決める
     let hit = same.find(c => (i.category || "ポケモン") !== "ポケモン" || !sc || setN(c.set_code) === sc) || same[0];
     const pr = promo(i);
     if (!hit && pr) hit = cands.find(c => c.image_url && c.number.toUpperCase() === pr.n && kat(c.name) === nm && setN(c.set_code) === setN(pr.s));
     if (hit) out[i.uid] = hit.image_url;
+  }
+  // ワンピースのシングルは、mugi-chart（ワンピカ相場チャート）の写真を使う（レアリティ・パラレルまで分かれている）
+  const ops = items.filter(i => (i.kind || "BOX") === "シングル" && i.category === "ワンピース" && numOf(i));
+  if (ops.length) {
+    let mc = [];
+    try { mc = (await (await fetch(MUGI + "data/cards.json", {cache: "default"})).json()).cards || []; } catch (e) {}
+    const want = r => {   // 登録したレアリティ → mugi-chart の書き方（SECパラレル／SEC-P → P-SEC、SP → SP）
+      let t = String(r || "").normalize("NFKC").toUpperCase().replace(/\s/g, "");
+      const par = /パラ|^P-|-P$|^P(?=[A-Z])/.test(t);
+      const base = t.replace(/パラレル|パラ|^P-|-P$|描き下ろし|\(.*?\)|（.*?）/g, "").replace(/^P(?=SR|SEC|R|L|C|UC)/, "");
+      return {par, base, sp: /SP|描き下ろし|矢吹|スペシャル/.test(t) && !/^SPC?$/.test(base) ? true : /^SPC?$/.test(base)};
+    };
+    for (const i of ops) {
+      const nk = s => String(s || "").normalize("NFKC").toUpperCase().replace(/[-\s]/g, "");   // OP-16-119／P-105 の書き方のゆれ
+      const id = nk(numOf(i)), w = want(i.rarity);
+      const list = mc.filter(c => c.img && nk(c.id) === id);
+      if (!list.length) continue;
+      const score = c => {
+        let s = 0;
+        if (w.sp) s += c.ver === "sp" ? 4 : 0;
+        else if (w.par) s += c.ver === "p" ? 4 : c.ver === "sp" ? 1 : 0;
+        else s += c.ver === "" ? 4 : 0;
+        if (w.base && String(c.rar).replace(/^P-/, "") === w.base) s += 2;
+        return s;
+      };
+      const hit = list.slice().sort((a, b) => score(b) - score(a))[0];
+      out[i.uid] = MUGI + hit.img;
+    }
   }
   // 3) BOX：弾の名前が商品名に入っているもの
   const boxes = items.filter(i => !out[i.uid] && (i.kind || "BOX") === "BOX");
