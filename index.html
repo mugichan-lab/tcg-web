@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,9 +17,11 @@
 :root{--bg:#ffffff;--ink:#222;--sub:#6b6f7b;--muted:#9a9ea9;--line:#e6e7eb;--box:#f2f3f5;--red:#e8383d;--green:#2f8f62;
  --up:#e8383d;--down:#2f6fd6;--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;touch-action:pan-x pan-y}   /* 2本指の拡大・ダブルタップの拡大をしない */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
+button,a,input,select,label{touch-action:manipulation}
 .app{max-width:640px;margin:0 auto;padding:0 0 calc(var(--safe-b) + 40px)}
 .top{position:sticky;top:0;z-index:10;background:#fff;padding-top:var(--safe-t);box-shadow:0 1px 0 var(--line)}
 .bar1{display:flex;align-items:center;gap:6px;padding:10px 14px 4px}
@@ -1332,6 +1334,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet"
 document.addEventListener("keydown", e => { if (e.key === "Escape" && PG && !$("#sheet").classList.contains("open")) closePage(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && session) refresh(true); });
 document.querySelectorAll("[data-ic]").forEach(b => { b.innerHTML = ic(b.dataset.ic); });
+// 拡大・縮小を止める（iPhoneのSafariは viewport の指定だけでは止まらないので、2本指の操作も止める。ダブルタップは CSS の touch-action で止める）
+["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive: false});
 $("#em").value = load("tcg_email") || "";
 const cache = load("tcg_cache"); if (cache && cache.items) S = cache;
 if (session) { showMain(); refresh(true); } else showLogin();
