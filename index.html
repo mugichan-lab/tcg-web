@@ -328,8 +328,9 @@ async function loadImages() {
     if (!hit && pr) hit = cands.find(c => c.image_url && c.number.toUpperCase() === pr.n && kat(c.name) === nm && setN(c.set_code) === setN(pr.s));
     if (hit) out[i.uid] = hit.image_url;
   }
-  // ワンピースのシングルは、mugi-chart（ワンピカ相場チャート）の写真を使う（レアリティ・パラレルまで分かれている）
-  const ops = items.filter(i => (i.kind || "BOX") === "シングル" && i.category === "ワンピース" && numOf(i));
+  // ワンピースのシングルでスニダンの写真が見つからないときだけ、mugi-chart（ワンピカ相場チャート）の写真を使う
+  // （mugi-chart の写真は公式画像で「SAMPLE」の透かしが入っているので、スニダンの写真を優先する）
+  const ops = items.filter(i => !out[i.uid] && (i.kind || "BOX") === "シングル" && i.category === "ワンピース" && numOf(i));
   if (ops.length) {
     let mc = [];
     try { mc = (await (await fetch(MUGI + "data/cards.json", {cache: "default"})).json()).cards || []; } catch (e) {}
