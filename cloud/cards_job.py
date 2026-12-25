@@ -212,10 +212,10 @@ def box_queries(name):
     short = " ".join(short.split())
     words = short.split()
     out = [name]
-    for q in (short, " ".join(words[:3]), words[0] if words else ""):
+    for q in (short, words[-1] if words else "", " ".join(words[:3]), words[0] if words else ""):
         if len(q) >= 4 and q not in out:
             out.append(q)
-    return out[:3]
+    return out[:4]
 
 
 def pick_box(query, genre, results):
