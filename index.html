@@ -907,7 +907,8 @@ function renderPage() {
     <div>購入日</div><div>${esc(i.purchase_date || "—")}</div><div>購入単価</div><div>${yen(int(i.purchase_price))}</div>
     ${sold ? `<div>販売単価</div><div>${yen(int(i.sold_price))}</div><div>販売先</div><div>${pill(i.sold_platform || "未定")}</div><div>売れた日</div><div>${esc(i.sold_date || "—")}</div><div>確定利益</div><div class="${sign(r)}">${yen(r)}</div>`
       : `<div>含み益</div><div class="${sign(un)}">${yen(un)}</div>`}
-    ${i.memo ? `<div>メモ</div><div>${esc(i.memo)}</div>` : ""}</div>`;
+    ${i.memo ? `<div>メモ</div><div>${esc(i.memo)}</div>` : ""}</div>
+    <button class="btn danger" data-act="del" data-u="${i.uid}">${ic("trash")}この在庫（${esc(i.condition || "")}）を削除</button>`;
   // ---- 登録カード（同じカードの在庫すべて） ----
   const mineTab = `<div class="mine">${group.slice().sort((a, b) => (a.status === "売却済") - (b.status === "売却済")).map(x => `<div class="hc">
     ${IMG[x.uid] ? `<img src="${esc(IMG[x.uid])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : "<span></span>"}
@@ -936,10 +937,10 @@ function renderPage() {
     ${conds.length > 1 ? `<div class="cond"><div>${conds.map(x => `<button class="${x.condition === i.condition ? "on" : ""}" data-pu="${x.uid}">${esc(x.condition || "—")}</button>`).join("")}</div></div>` : ""}
     ${sold ? `<div class="reg">この在庫は売却済です</div>` : `<div class="reg">${esc(i.condition || "")}を登録</div>
       <div class="bigqty"><button data-pq="-1" aria-label="1つ減らす">${ic("minus")}</button><span>${int(i.quantity, 1)}<small>${unit}</small></span><button data-pq="1" aria-label="1つ増やす">${ic("plus")}</button></div>`}
-    <div class="pbtns">${sold ? `<button class="btn" data-act="edit" data-u="${i.uid}">${ic("edit")}編集</button><button class="btn" data-ptab="mine">登録カードを見る</button>`
+    <div class="pbtns">${sold ? `<button class="btn" data-act="edit" data-u="${i.uid}">${ic("edit")}編集</button><button class="btn danger" data-act="del" data-u="${i.uid}">${ic("trash")}削除</button>`
       : `<button class="btn primary" data-act="sell" data-u="${i.uid}">${ic("sell")}売れた</button><button class="btn" data-act="edit" data-u="${i.uid}">${ic("edit")}編集</button>`}</div>
-    <div class="ptabs">${[["rate", "相場"], ["info", "カード情報"], ["mine", `登録カード（${group.length}）`]].map(([k, t]) => `<button class="${PG.tab === k ? "on" : ""}" data-ptab="${k}">${t}</button>`).join("")}</div>
-    ${PG.tab === "rate" ? rateTab : PG.tab === "info" ? infoTab : mineTab}
+    <div class="ptabs">${[["rate", "相場"], ["info", "カード情報"]].map(([k, t]) => `<button class="${PG.tab === k ? "on" : ""}" data-ptab="${k}">${t}</button>`).join("")}</div>
+    ${PG.tab === "info" ? infoTab : rateTab}
     ${relHtml}</div>`;
 }
 async function loadRelated() {   // カード一覧から、同じ名前のカードと同じ弾のカードを引く
