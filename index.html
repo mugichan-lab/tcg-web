@@ -484,7 +484,10 @@ async function loadImages() {
     for (const i of boxes) {
       const g = i.category || "ポケモン", nm = bk(i.name);
       if (nm.length < 3) continue;
-      const mine = bl.filter(c => c.genre === g).map(c => ({c, s: bk(c.set_name), f: bk(c.full_name)}));
+      // 同じ弾でも「シュリンクなし」「デラックス」など別の商品があるので、在庫の状態・名前に合うものを先にする
+      const wantNo = (i.condition || "") === "シュリンクなし", dx = /デラックス/.test(i.name || "");
+      const pen = c => (/シュリンクなし/.test(c.full_name || "") !== wantNo ? 2 : 0) + (/デラックス/.test(c.full_name || "") !== dx ? 1 : 0);
+      const mine = bl.filter(c => c.genre === g).sort((a, b) => pen(a) - pen(b)).map(c => ({c, s: bk(c.set_name), f: bk(c.full_name)}));
       // 1) 名前がぴったり 2) 弾の名前が商品名に入っている（長いものほど優先） 3) 商品名がスニダンの名前に入っている 4) ほとんど同じ名前
       const hit = mine.find(x => x.s === nm)
         || mine.filter(x => x.s.length >= 3 && nm.includes(x.s)).sort((a, b) => b.s.length - a.s.length)[0]
