@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://cdn.snkrdunk.com" crossorigin>
+<link rel="preconnect" href="https://oywznddjjehwzfckljsy.supabase.co" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -363,24 +365,44 @@ function logout() { session = null; store("tcg_session"); showLogin(); }
 
 // ============ データ（パソコン版と同じ「tcg_rows」を読み書きする） ============
 let S = {items: [], exp: [], ph: [], set: {...DEF}};
+// 相場の記録は何万行にもなるので、「在庫・サイト・日」ごとに1つ（その日の中央値）にまとめて持つ（グラフや値動きはこれで足りる）
+function compactPh(list) {
+  const g = new Map();
+  for (const d of list) { if (!d || !d.item_uid || !d.price) continue;
+    const day = String(d.fetched_at || "").slice(0, 10); if (day.length !== 10) continue;
+    const k = d.item_uid + "|" + (d.source || "") + "|" + day; const a = g.get(k); if (a) a.push(int(d.price)); else g.set(k, [int(d.price)]); }
+  const out = [];
+  for (const [k, a] of g) { const [item_uid, source, fetched_at] = k.split("|"); out.push({item_uid, source, fetched_at, price: median(a)}); }
+  return out;
+}
+const saveCache = () => store("tcg_cache", S);
 async function pull() {
+  // 1) 在庫・経費・設定（少ない）を先に読んで、すぐ総資産などを出す
   const rows = [];
   for (let off = 0; ; off += 1000) {
-    const page = await api("GET", `/rest/v1/tcg_rows?select=tbl,uid,data,updated_at&deleted=eq.false&order=tbl,uid&limit=1000&offset=${off}`);
+    const page = await api("GET", `/rest/v1/tcg_rows?select=tbl,uid,data,updated_at&deleted=eq.false&tbl=neq.price_history&order=tbl,uid&limit=1000&offset=${off}`);
     rows.push(...page); if (page.length < 1000) break;
   }
-  const items = [], exp = [], ph = [], set = JSON.parse(JSON.stringify(DEF));
+  const items = [], exp = [], set = JSON.parse(JSON.stringify(DEF));
   for (const r of rows) {
     const d = r.data || {};
     if (r.tbl === "items") items.push({uid: r.uid, ...d});
     else if (r.tbl === "expenses") exp.push({uid: r.uid, ...d});
-    else if (r.tbl === "price_history") ph.push(d);
     else if (r.tbl === "settings") { try { const v = JSON.parse(d.value); set[r.uid] = (set[r.uid] && typeof v === "object" && !Array.isArray(v)) ? {...set[r.uid], ...v} : v; } catch (e) {} }
   }
-  S = {items, exp, ph, set}; store("tcg_cache", S);
+  S = {items, exp, ph: S.ph || [], set}; saveCache();
   BASE = {}; for (const r of rows) if (r.tbl === "items" || r.tbl === "expenses") BASE[r.tbl + "|" + r.uid] = JSON.stringify(r.data || {});
   store("tcg_base", BASE);
+  render();
   loadImages().then(n => { if (n) render(); }).catch(() => {});
+  // 2) 相場の記録（多い）は、6ページずつ同時に読んで、読み終わったらグラフや値動きを描き直す
+  const ph = [], P = 6;
+  for (let off = 0; ; off += 1000 * P) {
+    const pages = await Promise.all([...Array(P)].map((_, k) => api("GET", `/rest/v1/tcg_rows?select=data&deleted=eq.false&tbl=eq.price_history&order=uid&limit=1000&offset=${off + k * 1000}`)));
+    for (const pg of pages) for (const r of pg) ph.push(r.data);
+    if (pages.some(pg => pg.length < 1000)) break;
+  }
+  S.ph = compactPh(ph); saveCache();
 }
 // ---- カードの写真（カード一覧に入っている、スニダンの写真の場所）。在庫ごとに 在庫uid → 写真URL を覚えておく ----
 let IMG = load("tcg_imgs") || {};
@@ -1262,7 +1284,7 @@ function showLogin() { $("#login").classList.remove("hide"); $("#main").classLis
 function showMain() { $("#login").classList.add("hide"); $("#main").classList.remove("hide"); $("#nav").classList.remove("hide"); render(); }
 async function refresh(quiet) {
   const b = $("#b-reload"), icon = b.innerHTML; b.innerHTML = '<span class="spin"></span>';
-  try { await pull(); render(); if (!quiet) toast("最新にしました"); }
+  try { await pull(); render(); if (!quiet) toast("最新にしました"); }   // pull の途中（在庫を読んだ時点）でも1回描く
   catch (e) { toast(navigator.onLine ? e.message : "インターネットにつながっていません（前回のデータを表示中）"); }
   b.innerHTML = icon;
 }
@@ -1285,7 +1307,7 @@ document.addEventListener("click", e => {
   if (t.id === "b-out") return logout();
   if (t.id === "b-howinst") return showInstall(true);
   if (t.id === "b-eye") { hideMoney = !hideMoney; store("tcg_hide", hideMoney || undefined); return render(); }
-  if (t.dataset.pp) { fPeriod = int(t.dataset.pp); return render(); }
+  if (t.dataset.pp && !t.closest("#page")) { fPeriod = int(t.dataset.pp); return render(); }
   if (t.dataset.hf) { fHist = t.dataset.hf; return render(); }
   if (t.id === "b-grid") { gridView = !gridView; store("tcg_grid", gridView); return render(); }
   if (t.id === "b-sort") { const o = ["value", "up", "down", "name"]; fSort = o[(o.indexOf(fSort) + 1) % o.length]; return render(); }
@@ -1385,7 +1407,7 @@ document.querySelectorAll("[data-ic]").forEach(b => { b.innerHTML = ic(b.dataset
 ["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
 document.addEventListener("touchmove", e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive: false});
 $("#em").value = load("tcg_email") || "";
-const cache = load("tcg_cache"); if (cache && cache.items) S = cache;
+const cache = load("tcg_cache"); if (cache && cache.items) { S = cache; if ((S.ph || []).length > 20000) S.ph = compactPh(S.ph); }
 if (session) { showMain(); refresh(true); } else showLogin();
 }
 </script>
