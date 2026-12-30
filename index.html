@@ -131,8 +131,8 @@ button .ic+span,button .ic{margin-right:0}
 .grow .n .car{display:inline-block;transition:transform .2s;margin-left:6px;color:#555}.grow.open .n .car{transform:rotate(180deg)}
 .gchip{flex:none;padding:7px 22px;border-radius:999px;border:0;background:#e9eaee;color:#444;font-size:15px;font-weight:700;cursor:pointer}
 .gchip.on{background:#4a4a4a;color:#fff}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.seg button{height:40px;border-radius:10px;border:0;background:#e9eaee;color:#444;font-size:15px;font-weight:700;cursor:pointer}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:10px 0}
+.seg button{height:40px;border-radius:10px;border:0;background:#e9eaee;color:#444;font-size:14px;white-space:nowrap;padding:0 4px;font-weight:700;cursor:pointer}
 .seg button.on{background:#4a4a4a;color:#fff}
 .sbox{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
 .sbox .s{flex:1;display:flex;align-items:center;gap:8px;height:46px;border:1.5px solid #333;border-radius:999px;padding:0 14px}
@@ -279,9 +279,12 @@ button .ic+span,button .ic{margin-right:0}
 const URL0 = "https://oywznddjjehwzfckljsy.supabase.co";
 const KEY = "sb_publishable_unGk5t2hIKKnnFkd4Okp7w_6MghP4py";
 const CONFIRMED = URL0 + "/functions/v1/confirmed";
-const GAMES = ["ポケモン", "ワンピース", "遊戯王", "ドラゴンボール", "その他"];
+const GAMES = ["ポケモン", "ワンピース", "遊戯王", "ドラゴンボール", "ちいかわ", "メロジョイ", "その他"];
 const COND = {BOX: ["シュリンク付き", "シュリンクなし", "ペリペリなし", "段ボール未開封", "段ボール開封済", "未開封"],
-              "シングル": ["美品", "キズあり", "PSA10"]};
+              "シングル": ["美品", "キズあり", "PSA10"],
+              "グッズ": ["新品未開封", "新品（開封済）", "タグ付き", "中古"]};   // グッズ：ぬいぐるみ・メロジョイなど
+const KINDS = ["BOX", "シングル", "グッズ"];
+const unitOf = i => (i.kind || "BOX") === "シングル" ? "枚" : "個";
 // ワンピースのBOXは「テープ付き／テープカット」もある（パソコン版と同じ）
 const condFor = (kind, game) => kind === "BOX" && game === "ワンピース" ? ["テープ付き", "テープカット", ...COND.BOX] : COND[kind] || COND.BOX;
 const EXP_TYPES = ["パック開封", "BOX開封", "PSA鑑定料", "交通費", "送料・梱包資材", "その他経費"];
@@ -292,7 +295,7 @@ const guessType = t => { t = String(t || "").toLowerCase();
   if (/交通|電車|新幹線|バス|タクシー|ガソリン|駐車|高速|切符|飛行機/.test(t)) return "交通費";
   if (/送料|梱包|スリーブ|ローダー|ケース|緩衝|封筒|段ボール|ダンボール|テープ|プチプチ/.test(t)) return "送料・梱包資材";
   return null; };
-const DEF = {default_platform: "メルカリ", default_shipping: {BOX: 750, "シングル": 230}, include_costs: true,
+const DEF = {default_platform: "メルカリ", default_shipping: {BOX: 750, "シングル": 230, "グッズ": 750}, include_costs: true,
   fees: {"メルカリ": 10, "Yahoo!フリマ": 5, "ヤフオク": 10, "ラクマ": 10, "スニダン": 10, "店舗買取": 0, "手渡し": 0}, change_days: 7};
 const PCOL = {"メルカリ":"#ff8a8a","Yahoo!フリマ":"#fcd34d","ヤフオク":"#fb923c","テープ付き":"#93c5fd","テープカット":"#fda4af",
   "パック開封":"#c4b5fd","BOX開封":"#8ab4ff","PSA鑑定料":"#fca5a5","交通費":"#fcd34d","送料・梱包資材":"#6ee7b7","その他経費":"#c0c4d6","ラクマ":"#f9a8d4","スニダン":"#e5e7eb","店舗買取":"#86efac","手渡し":"#c4b5fd","未定":"#9ca3af",
@@ -579,7 +582,7 @@ function summary() {
 let view = "port", fKind = "すべて", fGame = "すべて", q = "", fExp = 0, fPeriod = 0, fSort = "value", hideMoney = !!load("tcg_hide");
 const sign = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
 // ============ 画面（DMMマイカのような「マイカード」） ============
-const GCOL = {"ポケモン": "#f5b301", "ワンピース": "#d6283b", "遊戯王": "#7a4bd8", "ドラゴンボール": "#f07a1a", "その他": "#6b7280"};
+const GCOL = {"ポケモン": "#f5b301", "ワンピース": "#d6283b", "遊戯王": "#7a4bd8", "ドラゴンボール": "#f07a1a", "ちいかわ": "#f27aa8", "メロジョイ": "#4fb3e8", "その他": "#6b7280"};
 const PERIODS = [["全期間", 0], ["90日", 90], ["60日", 60], ["30日", 30], ["7日", 7]];
 const money = v => hideMoney ? "●●●●" : (v == null ? "—" : Math.round(v).toLocaleString("ja-JP"));
 const signed = v => hideMoney ? "●●●" : (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("ja-JP"));
@@ -662,7 +665,7 @@ function vPort() {
   const kai = hold.reduce((s, i) => s + int(i.price_kaitori) * qty(i), 0);
   const un = hold.reduce((s, i) => s + (unreal(i) || 0), 0);
   const genres = {};
-  for (const i of hold) { const g = i.category || "ポケモン", k = (i.kind || "BOX") === "シングル" ? "カード" : "BOX";
+  for (const i of hold) { const g = i.category || "ポケモン", k = (i.kind || "BOX") === "シングル" ? "カード" : (i.kind === "グッズ" ? "グッズ" : "BOX");
     const x = (genres[g] ||= {v: 0, n: 0, sub: {}}); x.v += val(i); x.n += qty(i);
     (x.sub[k] ||= {v: 0, n: 0}); x.sub[k].v += val(i); x.sub[k].n += qty(i); }
   const gl = Object.entries(genres).sort((a, b) => b[1].v - a[1].v);
@@ -695,7 +698,7 @@ function vPort() {
     <p class="note">相場はクラウドが2時間ごとに自動で新しくして、ここに届きます。</p></div>`;
 }
 function filterChips() {
-  const ks = ["すべて", "BOX", "シングル"], gs = ["すべて", ...GAMES];
+  const ks = ["すべて", ...KINDS], gs = ["すべて", ...GAMES];
   return `<div class="chips">${ks.map(k => `<button class="chip ${fKind === k ? "on" : ""}" data-k="${k}">${k}</button>`).join("")}</div>
   <div class="chips" style="margin-top:6px">${gs.map(g => `<button class="chip ${fGame === g ? "on" : ""}" data-g="${g}">${g}</button>`).join("")}</div>`;
 }
@@ -706,18 +709,19 @@ function pick(status) {
 }
 let gridView = load("tcg_grid") !== false;
 function art(i, cls = "art") {   // カード画像の代わり：ジャンルの色の札（名前と型番）
-  const c = GCOL[i.category || "ポケモン"] || "#6b7280", box = (i.kind || "BOX") === "BOX";
+  const c = GCOL[i.category || "ポケモン"] || "#6b7280", box = (i.kind || "BOX") !== "シングル";
   const code = [i.card_code, i.card_number].filter(Boolean).join(" ");
   if (IMG[i.uid]) return `<div class="${cls} photo${box ? "" : " full"}" data-u="${i.uid}">${imgTag(i, "ph")}</div>`;
   return `<div class="${cls}" data-u="${i.uid}" style="background:linear-gradient(160deg,${c},${c}99 70%,${c}cc)">
-    <div class="g">${esc(i.category || "ポケモン")}${box ? "・BOX" : ""}</div><div class="t">${esc(i.name || "")}</div><div class="k">${esc(box ? (i.condition || "") : code)}</div></div>`;
+    <div class="g">${esc(i.category || "ポケモン")}${box ? "・" + (i.kind === "グッズ" ? "グッズ" : "BOX") : ""}</div><div class="t">${esc(i.name || "")}</div><div class="k">${esc(box ? (i.condition || "") : code)}</div></div>`;
 }
 function vCards() {
   const ch = changes();
-  const kindOf = i => (i.kind || "BOX") === "シングル" ? "シングル" : "BOX";
+  const kindOf = i => KINDS.includes(i.kind) ? i.kind : "BOX";
   const base = S.items.filter(i => i.status === "保有中" && (fGame === "すべて" || (i.category || "ポケモン") === fGame));
   const nCard = base.filter(i => kindOf(i) === "シングル").reduce((s, i) => s + int(i.quantity, 1), 0);
   const nBox = base.filter(i => kindOf(i) === "BOX").reduce((s, i) => s + int(i.quantity, 1), 0);
+  const nGoods = base.filter(i => kindOf(i) === "グッズ").reduce((s, i) => s + int(i.quantity, 1), 0);
   const list = pick("保有中");
   const val = i => int(i.market_price) * int(i.quantity, 1), chg = i => ch[i.uid] ? ch[i.uid].pct : 0;
   list.sort({value: (a, b) => val(b) - val(a), up: (a, b) => chg(b) - chg(a), down: (a, b) => chg(a) - chg(b),
@@ -733,7 +737,7 @@ function vCards() {
         <div class="mt">${pill(i.condition)}</div>
         <div class="pr">${i.market_price ? "¥" + money(int(i.market_price)) : "相場未取得"}</div>
         ${c && c.diff ? `<div class="ud ${sign(c.diff)}">${c.diff > 0 ? "▲" : "▼"} ${Math.abs(c.pct).toFixed(1)}%</div>` : ""}
-        <div class="qty"><button data-qd="${i.uid}" aria-label="1つ減らす">${ic("minus")}</button><span>${int(i.quantity, 1)}${(i.kind || "BOX") === "BOX" ? "個" : "枚"}</span><button data-qu="${i.uid}" aria-label="1つ増やす">${ic("plus")}</button></div>
+        <div class="qty"><button data-qd="${i.uid}" aria-label="1つ減らす">${ic("minus")}</button><span>${int(i.quantity, 1)}${unitOf(i)}</span><button data-qu="${i.uid}" aria-label="1つ増やす">${ic("plus")}</button></div>
         <button class="more" data-u2="${i.uid}">詳細${ic("next")}</button></div>`; }).join("")}</div>`
     : `<div class="list">${list.map(i => { const c = ch[i.uid], u = unreal(i);
       return `<div class="item" data-u="${i.uid}">${thumb(i)}<div class="n">${esc(i.name || "(名前なし)")}</div>
@@ -742,7 +746,7 @@ function vCards() {
       <div class="d">${c && c.diff ? `<span class="${sign(c.diff)}">${c.diff > 0 ? "▲" : "▼"}${Math.abs(c.pct).toFixed(1)}%</span> ` : ""}<span class="${sign(u)}">${u == null ? "相場未取得" : "含み益 " + signed(u)}</span></div></div>`; }).join("")}</div>`;
   return `<div class="pad">
     <div class="chips">${["すべて", ...used].map(g => `<button class="gchip ${fGame === g ? "on" : ""}" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div>
-    <div class="seg"><button class="${fKind !== "BOX" ? "on" : ""}" data-k="シングル">カード（${nCard}）</button><button class="${fKind === "BOX" ? "on" : ""}" data-k="BOX">BOX（${nBox}）</button></div>
+    <div class="seg"><button class="${fKind !== "BOX" && fKind !== "グッズ" ? "on" : ""}" data-k="シングル">カード（${nCard}）</button><button class="${fKind === "BOX" ? "on" : ""}" data-k="BOX">BOX（${nBox}）</button><button class="${fKind === "グッズ" ? "on" : ""}" data-k="グッズ">グッズ（${nGoods}）</button></div>
     <div class="sbox"><label class="s">${ic("search", "sic")}
       <input id="q" placeholder="登録カードを探す" value="${esc(q)}"></label>
       <button class="rbtn" id="b-grid" aria-label="表示の切り替え">${ic(gridView ? "list" : "grid")}</button>
@@ -762,7 +766,7 @@ function vHist() {
   ev.sort((a, b) => b.d.localeCompare(a.d) || (a.t === "sell" ? -1 : 1));
   const sold = S.items.filter(i => i.status === "売却済" && hit(i)), tot = sold.reduce((s, i) => s + (real(i) || 0), 0);
   const exps = S.exp.reduce((s, e) => s + int(e.quantity, 1) * int(e.unit_price), 0);
-  const unit = i => (i.kind || "BOX") === "BOX" ? "個" : "枚";
+  const unit = unitOf;
   return `<div class="pad">
     <div class="chips">${["一覧", "購入", "売却"].map(h => `<button class="gchip ${fHist === h ? "on" : ""}" data-hf="${h}" style="min-width:86px">${h}</button>`).join("")}</div>
     <div class="sbox" style="margin-top:10px"><label class="s">${ic("search", "sic")}
@@ -775,7 +779,7 @@ function vHist() {
       return `<div class="hc">${art(i)}
       <div><span class="tag ${t}">${t === "buy" ? "購入" : "売却"}</span>
         <div class="nm">${esc(i.name || "(名前なし)")}</div>
-        <div class="mt">${[i.rarity, [i.card_code, i.card_number].filter(Boolean).join(" "), (i.kind || "BOX") === "BOX" ? i.condition : ""].filter(Boolean).map(esc).join("<br>")}
+        <div class="mt">${[i.rarity, [i.card_code, i.card_number].filter(Boolean).join(" "), (i.kind || "BOX") !== "シングル" ? i.condition : ""].filter(Boolean).map(esc).join("<br>")}
           ${(i.kind || "BOX") === "BOX" || !i.rarity ? "" : ""}<br>${t === "buy" ? "購入日" : "売却日"}：${esc(d.replace(/-/g, "/") || "—")}${t === "sell" ? `<br>販売先：${esc(i.sold_platform || "未定")}` : ""}</div>
         <div class="am">${t === "buy" ? `購入金額：¥${money(int(i.purchase_price))}/1${unit(i)}` : `販売金額：¥${money(int(i.sold_price))}/1${unit(i)}`}${n > 1 ? `<span class="mt">（×${n}）</span>` : ""}</div>
         ${t === "sell" && r != null ? `<div class="mt">利益 <b class="${sign(r)}">${signed(r)}円</b></div>` : ""}</div>
@@ -893,7 +897,7 @@ function multiChart(series, id) {   // series: [{name, col, pts: {日付: 値}}]
 function renderPage() {
   if (!PG) return;
   const i = S.items.find(x => x.uid === PG.u); if (!i) return closePage();
-  const box = (i.kind || "BOX") === "BOX", unit = box ? "個" : "枚";
+  const box = (i.kind || "BOX") !== "シングル", unit = unitOf(i);
   const group = S.items.filter(x => sameCard(x, i)), held = group.filter(x => x.status === "保有中");
   const sold = i.status === "売却済", c = changes()[i.uid];
   $("#pg-title").textContent = i.name || "(名前なし)";
@@ -978,7 +982,7 @@ function renderPage() {
 }
 async function loadRelated() {   // カード一覧から、同じ名前のカードと同じ弾のカードを引く
   const p = PG; if (!p || p.rel) return;
-  const i = S.items.find(x => x.uid === p.u); if (!i || (i.kind || "BOX") === "BOX") return;
+  const i = S.items.find(x => x.uid === p.u); if (!i || (i.kind || "BOX") !== "シングル") return;
   const g = i.category || "ポケモン", sel = "select=id,genre,name,rarity,set_code,number,set_name,group_id,image_url";
   const get = path => api("GET", "/rest/v1/tcg_cards?" + sel + "&kind=eq." + encodeURIComponent("シングル") + "&genre=eq." + encodeURIComponent(g) + path).catch(() => []);
   let me = null;
@@ -1121,29 +1125,32 @@ function pickCard(k) {
   $("#e-k").dispatchEvent(new Event("change"));
 }
 function editForm(u) {
-  const i = u ? S.items.find(x => x.uid === u) : {kind: fKind === "BOX" ? "BOX" : "シングル", category: fGame === "すべて" ? "ポケモン" : fGame, quantity: 1, status: "保有中", purchase_date: today()};
+  const i = u ? S.items.find(x => x.uid === u) : {kind: fKind === "BOX" || fKind === "グッズ" ? fKind : "シングル", category: fGame === "すべて" ? (fKind === "グッズ" ? "その他" : "ポケモン") : fGame, quantity: 1, status: "保有中", purchase_date: today()};
   const kind = i.kind || "BOX";
   cardSel = null;
   openSheet(`<h2>${u ? ic("edit") + "編集" : ic("plus") + "在庫を追加"}</h2>
-  <div id="e-findbox"><label class="f" id="e-findlbl">${ic("search")}${kind === "シングル" ? "カード一覧から探す（選ぶだけで番号などが入ります）" : "BOX一覧から探す（選ぶだけで正しい名前が入ります）"}</label>
+  <div id="e-findbox" class="${kind === "グッズ" ? "hide" : ""}"><label class="f" id="e-findlbl">${ic("search")}${kind === "シングル" ? "カード一覧から探す（選ぶだけで番号などが入ります）" : "BOX一覧から探す（選ぶだけで正しい名前が入ります）"}</label>
   <input class="in2" id="e-find" placeholder="${kind === "シングル" ? "例）オドリドリ SAR／OP01-120" : "例）ろけっと／インフェルノ"}" autocomplete="off"><div class="pick hide" id="e-pick"></div>
   <div class="note ok" id="e-picked">${i.snkr_id ? ic("check") + "カード一覧から選んだカードです" : ""}</div></div>
-  <div class="row2"><div><label class="f">種類</label><select class="in2" id="e-k">${opt(["BOX", "シングル"], kind)}</select></div>
+  <div class="row2"><div><label class="f">種類</label><select class="in2" id="e-k">${opt(KINDS, kind)}</select></div>
   <div><label class="f">ジャンル</label><select class="in2" id="e-g">${opt(GAMES, i.category || "ポケモン")}</select></div></div>
   <label class="f">名前</label><input class="in2" id="e-n" value="${esc(i.name || "")}" placeholder="例）ストームエメラルダ">
   <label class="f">状態</label><select class="in2" id="e-c">${opt(condFor(kind, i.category || "ポケモン"), i.condition || condFor(kind, i.category || "ポケモン")[0])}</select>
   <div class="row2"><div><label class="f">個数</label><input class="in2" id="e-q" type="number" inputmode="numeric" value="${int(i.quantity, 1)}"></div>
   <div><label class="f">購入単価</label><input class="in2" id="e-p" type="number" inputmode="numeric" value="${int(i.purchase_price) || ""}"></div></div>
-  <div class="row2"><div><label class="f">型番</label><input class="in2" id="e-cc" value="${esc(i.card_code || "")}" placeholder="例）M6a"></div>
+  <div id="e-cardf" class="${kind === "シングル" ? "" : "hide"}"><div class="row2"><div><label class="f">型番</label><input class="in2" id="e-cc" value="${esc(i.card_code || "")}" placeholder="例）M6a"></div>
   <div><label class="f">番号</label><input class="in2" id="e-cn" value="${esc(i.card_number || "")}" placeholder="例）136/103"></div></div>
-  <label class="f">レアリティ</label><input class="in2" id="e-r" value="${esc(i.rarity || "")}" placeholder="例）SAR">
+  <label class="f">レアリティ</label><input class="in2" id="e-r" value="${esc(i.rarity || "")}" placeholder="例）SAR"></div>
   <label class="f">購入日</label><input class="in2" id="e-d" type="date" value="${esc(i.purchase_date || "")}">
   <label class="f">メモ</label><input class="in2" id="e-m" value="${esc(i.memo || "")}">
   <button class="btn primary" data-act="save" data-u="${u || ""}">保存</button>
-  ${u ? "" : `<div class="note">保存すると、次のクラウドの自動更新（2時間ごと）で相場が入ります。</div>`}`);
+  ${u ? "" : `<div class="note" id="e-note">${kind === "グッズ" ? "グッズの相場は、パソコン版がYahoo!フリマの売れた値段から取ります。" : "保存すると、次のクラウドの自動更新（2時間ごと）で相場が入ります。"}</div>`}`);
   const recond = () => { const cur = $("#e-c").value, list = condFor($("#e-k").value, $("#e-g").value);
     $("#e-c").innerHTML = opt(list, list.includes(cur) ? cur : list[0]); };
-  $("#e-k").addEventListener("change", () => { recond(); const s = $("#e-k").value === "シングル";
+  $("#e-k").addEventListener("change", () => { recond(); const s = $("#e-k").value === "シングル", gd = $("#e-k").value === "グッズ";
+    $("#e-findbox").classList.toggle("hide", gd); $("#e-cardf").classList.toggle("hide", !s);
+    if (gd && !["ちいかわ", "メロジョイ", "その他"].includes($("#e-g").value)) { $("#e-g").value = "その他"; recond(); }
+    if ($("#e-note")) $("#e-note").textContent = gd ? "グッズの相場は、パソコン版がYahoo!フリマの売れた値段から取ります。" : "保存すると、次のクラウドの自動更新（2時間ごと）で相場が入ります。";
     $("#e-findlbl").innerHTML = ic("search") + (s ? "カード一覧から探す（選ぶだけで番号などが入ります）" : "BOX一覧から探す（選ぶだけで正しい名前が入ります）");
     $("#e-find").placeholder = s ? "例）オドリドリ SAR／OP01-120" : "例）ろけっと／インフェルノ"; });
   $("#e-g").addEventListener("change", recond);
@@ -1332,7 +1339,7 @@ document.addEventListener("click", e => {
   if (t.dataset.ef) { fExp = int(t.dataset.ef); return render(); }
   if (t.dataset.act) return act(t.dataset.act, t.dataset.u);
   if (t.classList.contains("item") && t.dataset.e) return expForm(t.dataset.e);
-  if (t.dataset.gg) { fGame = t.dataset.gg; fKind = t.dataset.gk === "BOX" ? "BOX" : t.dataset.gk === "カード" ? "シングル" : "すべて"; view = "cards"; window.scrollTo(0, 0); return render(); }
+  if (t.dataset.gg) { fGame = t.dataset.gg; fKind = t.dataset.gk === "BOX" ? "BOX" : t.dataset.gk === "グッズ" ? "グッズ" : t.dataset.gk === "カード" ? "シングル" : "すべて"; view = "cards"; window.scrollTo(0, 0); return render(); }
   if (t.dataset.og) { openG[t.dataset.og] = !openG[t.dataset.og]; store("tcg_openg", openG); return render(); }
   if (t.classList.contains("item") || t.classList.contains("art") || t.classList.contains("nm")) return detail(t.dataset.u);
 });
